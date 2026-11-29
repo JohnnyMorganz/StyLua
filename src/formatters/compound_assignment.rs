@@ -51,7 +51,8 @@ pub fn format_compound_assignment(
         .update_leading_trivia(FormatTriviaType::Append(leading_trivia));
     let compound_operator = format_compound_op(ctx, compound_assignment.compound_operator(), shape);
     let shape = shape
-        + (strip_leading_trivia(&lhs).to_string().len() + compound_operator.to_string().len());
+        + (strip_leading_trivia(&lhs).to_string().chars().count()
+            + compound_operator.to_string().chars().count());
 
     let rhs = format_expression(ctx, compound_assignment.rhs(), shape)
         .update_trailing_trivia(FormatTriviaType::Append(trailing_trivia));

@@ -214,7 +214,7 @@ impl Shape {
     pub fn take_first_line<T: Display>(&self, item: &T) -> Shape {
         let string = format!("{item}");
         let mut lines = string.lines();
-        let width = lines.next().unwrap_or("").len();
+        let width = lines.next().unwrap_or("").chars().count();
         self.add_width(width)
     }
 
@@ -230,10 +230,10 @@ impl Shape {
         // Check if we have any more lines remaining
         if lines.count() > 0 {
             // Reset the shape and add the last line
-            self.reset().add_width(last_item.len())
+            self.reset().add_width(last_item.chars().count())
         } else {
             // Continue adding to the current shape
-            self.add_width(last_item.len())
+            self.add_width(last_item.chars().count())
         }
     }
 
@@ -272,7 +272,7 @@ impl Shape {
 
         lines.enumerate().any(|(idx, line)| {
             let shape = if idx == 0 { *self } else { self.reset() };
-            shape.add_width(line.len()).over_budget()
+            shape.add_width(line.chars().count()).over_budget()
         })
     }
 }

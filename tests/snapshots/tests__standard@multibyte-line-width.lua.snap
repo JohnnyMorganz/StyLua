@@ -1,0 +1,10 @@
+---
+source: tests/tests.rs
+expression: "format(&contents, LuaVersion::Lua51)"
+input_file: tests/inputs/multibyte-line-width.lua
+---
+-- https://github.com/JohnnyMorganz/StyLua/issues/577
+string.rep("ыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыы", 10)
+local message = "ыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыы" .. suffix
+local words = { "ыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыы", "ыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыыы" }
+

@@ -273,7 +273,7 @@ fn format_expression_internal(
         }
         Expression::UnaryOperator { unop, expression } => {
             let unop = format_unop(ctx, unop, shape);
-            let shape = shape + strip_leading_trivia(&unop).to_string().len();
+            let shape = shape + strip_leading_trivia(&unop).to_string().chars().count();
             let expression = format_expression_internal(
                 ctx,
                 expression,
@@ -295,7 +295,7 @@ fn format_expression_internal(
             };
             let lhs = format_expression_internal(ctx, lhs, context, shape);
             let binop = format_binop(ctx, binop, shape);
-            let shape = shape.take_last_line(&lhs) + binop.to_string().len();
+            let shape = shape.take_last_line(&lhs) + binop.to_string().chars().count();
             Expression::BinaryOperator {
                 lhs: Box::new(lhs),
                 binop,
@@ -547,7 +547,7 @@ fn format_token_expression_sequence(
 ) -> (TokenReference, Expression) {
     const SPACE_LEN: usize = " ".len();
     let formatted_token = format_token_reference(ctx, token, shape);
-    let token_width = strip_trivia(&formatted_token).to_string().len();
+    let token_width = strip_trivia(&formatted_token).to_string().chars().count();
 
     let formatted_expression =
         format_expression(ctx, expression, shape.add_width(token_width + SPACE_LEN));
@@ -841,7 +841,7 @@ fn format_interpolated_string(
     let mut segments = Vec::new();
     for segment in interpolated_string.segments() {
         let literal = format_token_reference(ctx, &segment.literal, shape);
-        shape = shape + literal.to_string().len();
+        shape = shape + literal.to_string().chars().count();
 
         let mut expression = format_expression(ctx, &segment.expression, shape);
         shape = shape.take_last_line(&expression);
@@ -1006,18 +1006,18 @@ fn binop_expression_length(expression: &Expression, top_binop: &BinOp) -> usize 
             {
                 if binop.is_right_associative() {
                     binop_expression_length(rhs, top_binop)
-                        + strip_trivia(binop).to_string().len() + 2 // 2 = space before and after binop
-                        + strip_trivia(&**lhs).to_string().len()
+                        + strip_trivia(binop).to_string().chars().count() + 2 // 2 = space before and after binop
+                        + strip_trivia(&**lhs).to_string().chars().count()
                 } else {
                     binop_expression_length(lhs, top_binop)
-                        + strip_trivia(binop).to_string().len() + 2 // 2 = space before and after binop
-                        + strip_trivia(&**rhs).to_string().len()
+                        + strip_trivia(binop).to_string().chars().count() + 2 // 2 = space before and after binop
+                        + strip_trivia(&**rhs).to_string().chars().count()
                 }
             } else {
                 0
             }
         }
-        _ => strip_trivia(expression).to_string().len(),
+        _ => strip_trivia(expression).to_string().chars().count(),
     }
 }
 
@@ -1214,8 +1214,9 @@ fn hang_binop_expression(
             let (lhs, rhs) = match should_hang {
                 true => {
                     let lhs_shape = shape;
-                    let rhs_shape =
-                        shape.reset() + strip_trivia(&new_binop).to_string().len() + SPACE_LEN;
+                    let rhs_shape = shape.reset()
+                        + strip_trivia(&new_binop).to_string().chars().count()
+                        + SPACE_LEN;
 
                     let (lhs, rhs) = match side_to_hang {
                         ExpressionSide::Left => (
@@ -1423,7 +1424,9 @@ fn format_hanging_expression_(
 
                 let expression_str = formatted_expression.to_string();
                 if !contains_comments(expression)
-                    && !lhs_shape.add_width(2 + expression_str.len()).over_budget()
+                    && !lhs_shape
+                        .add_width(2 + expression_str.chars().count())
+                        .over_budget()
                 {
                     // The expression inside the parentheses is small, we do not need to break it down further
                     return Expression::Parentheses {
@@ -1465,7 +1468,7 @@ fn format_hanging_expression_(
         }
         Expression::UnaryOperator { unop, expression } => {
             let unop = format_unop(ctx, unop, shape);
-            let shape = shape + strip_leading_trivia(&unop).to_string().len();
+            let shape = shape + strip_leading_trivia(&unop).to_string().chars().count();
             let expression = format_hanging_expression_(
                 ctx,
                 expression,
@@ -1494,7 +1497,8 @@ fn format_hanging_expression_(
             let current_shape = shape.take_last_line(&lhs) + 1; // 1 = space before binop
             let mut new_binop = format_binop(ctx, binop, current_shape);
 
-            let singleline_shape = current_shape + strip_trivia(binop).to_string().len() + 1; // 1 = space after binop
+            let singleline_shape =
+                current_shape + strip_trivia(binop).to_string().chars().count() + 1; // 1 = space after binop
 
             let mut new_rhs = hang_binop_expression(
                 ctx,
@@ -1511,9 +1515,11 @@ fn format_hanging_expression_(
                     && binop_precedence_level(&new_rhs) >= binop.precedence())
                 || contains_comments(binop)
                 || lhs.has_trailing_comments(CommentSearch::All)
-                || (shape.take_last_line(&lhs) + format!("{binop}{rhs}").len()).over_budget()
+                || (shape.take_last_line(&lhs) + format!("{binop}{rhs}").chars().count())
+                    .over_budget()
             {
-                let hanging_shape = shape.reset() + strip_trivia(binop).to_string().len() + 1;
+                let hanging_shape =
+                    shape.reset() + strip_trivia(binop).to_string().chars().count() + 1;
                 new_binop = hang_binop(ctx, binop.to_owned(), shape, rhs);
                 new_rhs = hang_binop_expression(
                     ctx,

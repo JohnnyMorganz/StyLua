@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed line width being measured in bytes instead of characters, which split lines containing multibyte characters (e.g. Cyrillic or CJK text in strings and comments) before they reached the column width ([#577](https://github.com/JohnnyMorganz/StyLua/issues/577))
+
 ## [2.6.0] - 2026-10-10
 
 ### Added

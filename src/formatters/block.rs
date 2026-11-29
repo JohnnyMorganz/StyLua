@@ -81,8 +81,11 @@ pub fn format_return(ctx: &Context, return_node: &Return, shape: Shape) -> Retur
                     format_punctuated(ctx, returns, shape.with_infinite_width(), format_expression);
 
                 // Test the return to see if its over width
-                let singleline_shape =
-                    shape + strip_trailing_trivia(&singleline_returns).to_string().len();
+                let singleline_shape = shape
+                    + strip_trailing_trivia(&singleline_returns)
+                        .to_string()
+                        .chars()
+                        .count();
                 (singleline_shape.over_budget(), singleline_returns)
             }
         };
