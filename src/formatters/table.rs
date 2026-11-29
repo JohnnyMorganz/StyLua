@@ -226,7 +226,7 @@ fn format_field(
             let (equal, value) = if value.has_leading_comments(CommentSearch::Single) {
                 hang_field_value_at_equals_due_to_comments(ctx, &equal, value, shape)
             } else {
-                let shape = shape + (strip_trivia(&key).to_string().len() + 3); // 3 = " = "
+                let shape = shape + (strip_trivia(&key).to_string().chars().count() + 3); // 3 = " = "
                 let value = format_field_expression_value(ctx, value, shape);
                 (equal, value)
             };
@@ -352,7 +352,7 @@ where
         let formatted_punctuation = match current_fields.peek() {
             Some(_) => {
                 // Have more elements still to go
-                shape = shape + (formatted_field.to_string().len() + 2); // 2 = ", "
+                shape = shape + (formatted_field.to_string().chars().count() + 2); // 2 = ", "
                 match punctuation {
                     Some(punctuation) => Some(fmt_symbol!(ctx, punctuation, ", ", shape)),
                     None => Some(TokenReference::symbol(", ").unwrap()),
