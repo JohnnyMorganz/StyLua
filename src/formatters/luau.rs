@@ -26,10 +26,10 @@ use crate::{
 };
 use full_moon::ast::{
     luau::{
-        ExportedTypeDeclaration, ExportedTypeFunction, GenericDeclaration,
-        GenericDeclarationParameter, GenericParameterInfo, IfConditionBinding, IndexedTypeInfo,
-        LuauAttribute, TypeArgument, TypeAssertion, TypeDeclaration, TypeField, TypeFieldKey,
-        TypeFunction, TypeInfo, TypeInstantiation, TypeIntersection, TypeSpecifier, TypeUnion,
+        ConditionBinding, ExportedTypeDeclaration, ExportedTypeFunction, GenericDeclaration,
+        GenericDeclarationParameter, GenericParameterInfo, IndexedTypeInfo, LuauAttribute,
+        TypeArgument, TypeAssertion, TypeDeclaration, TypeField, TypeFieldKey, TypeFunction,
+        TypeInfo, TypeInstantiation, TypeIntersection, TypeSpecifier, TypeUnion,
     },
     punctuated::Pair,
 };
@@ -1516,8 +1516,8 @@ pub fn format_type_specifier(
         .with_type_info(type_info)
 }
 
-/// The width of the last line of an [`IfConditionBinding`], ignoring comments.
-pub fn if_condition_binding_width(binding: &IfConditionBinding) -> usize {
+/// The width of the last line of a [`ConditionBinding`], ignoring comments.
+pub fn if_condition_binding_width(binding: &ConditionBinding) -> usize {
     let text = format!(
         "{} {}{} =",
         strip_trivia(binding.local_token()),
@@ -1532,15 +1532,15 @@ pub fn if_condition_binding_width(binding: &IfConditionBinding) -> usize {
     text.lines().last().map_or(0, |line| line.chars().count())
 }
 
-/// Formats an [`IfConditionBinding`] node - the `local <name> =` / `const <name> =` part of an
+/// Formats a [`ConditionBinding`] node - the `local <name> =` / `const <name> =` part of an
 /// `if local` / `if const` binding, as in `if local player = getPlayer() then ... end`.
 /// The formatted binding is `<local|const> <name>[: <type>] = ` (with a trailing space), so it
 /// slots directly between the `if `/`elseif ` token and the condition expression.
 pub fn format_if_condition_binding(
     ctx: &Context,
-    binding: &IfConditionBinding,
+    binding: &ConditionBinding,
     shape: Shape,
-) -> IfConditionBinding {
+) -> ConditionBinding {
     // Preserve the keyword (`local` or `const`), normalising to a single trailing space
     let local_token = format_token_reference(ctx, binding.local_token(), shape)
         .update_trailing_trivia(FormatTriviaType::Append(vec![Token::new(
