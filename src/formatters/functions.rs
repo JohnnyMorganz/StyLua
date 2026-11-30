@@ -24,7 +24,10 @@ use crate::{
     fmt_symbol,
     formatters::{
         block::{format_block, format_last_stmt_no_trivia},
-        expression::{format_expression, format_prefix, format_suffix, hang_expression},
+        expression::{
+            format_expression, format_expression_with_expanded_table, format_prefix, format_suffix,
+            hang_expression,
+        },
         general::{
             format_contained_punctuated_multiline, format_contained_span, format_end_token,
             format_punctuated, format_token_reference, EndTokenType,
@@ -219,6 +222,7 @@ fn function_args_multiline_heuristic(
     ctx: &Context,
     arguments: &Punctuated<Expression>,
     shape: Shape,
+    expanded_tables: &mut Vec<usize>,
 ) -> bool {
     const PAREN_LEN: usize = "(".len();
     const COMMA_SPACE_LEN: usize = ", ".len();
@@ -259,8 +263,9 @@ fn function_args_multiline_heuristic(
 
     // Use state values to determine the type of arguments we have seen so far
     let mut current_state = ArgumentState::new();
+    let expanded_argument_shape = shape.reset().increment_additional_indent();
 
-    for pair in first_iter_formatted_arguments {
+    for (index, pair) in first_iter_formatted_arguments.enumerate() {
         let argument = pair.value();
         match argument {
             Expression::Function(anonymous_function) => {
@@ -291,11 +296,22 @@ fn function_args_multiline_heuristic(
             }
             Expression::TableConstructor(table) => {
                 // Check to see whether it has been expanded (there is a newline after the start brace)
-                let is_expanded = trivia_util::trivia_contains_newline(
+                let already_expanded = trivia_util::trivia_contains_newline(
                     table.braces().tokens().0.trailing_trivia(),
                 );
+                let table_width = if already_expanded {
+                    0
+                } else {
+                    argument.to_string().len()
+                };
+                // Predict expansion before choosing where to place the opening brace. Compact
+                // input may appear to fit until formatting adds spaces between the fields.
+                let needs_expansion = !already_expanded
+                    && arguments.len() > 1
+                    && !table.fields().is_empty()
+                    && (expanded_argument_shape + table_width).over_budget();
 
-                if is_expanded {
+                if already_expanded || needs_expansion {
                     // If we have a mixture of multiline args, and other arguments
                     // Then the function args should be expanded
                     if current_state.should_hang() {
@@ -303,7 +319,12 @@ fn function_args_multiline_heuristic(
                     }
 
                     // Include the first brace to check if we are over the column width already
-                    singleline_shape = singleline_shape.take_first_line(table);
+                    singleline_shape = if needs_expansion {
+                        expanded_tables.push(index);
+                        singleline_shape + BRACKET_LEN
+                    } else {
+                        singleline_shape.take_first_line(table)
+                    };
                     if singleline_shape.over_budget() {
                         return true;
                     }
@@ -314,7 +335,7 @@ fn function_args_multiline_heuristic(
                     singleline_shape = singleline_shape.reset() + BRACKET_LEN;
                 } else {
                     // Update the shape with the size of the collapsed table constructor
-                    singleline_shape = singleline_shape + argument.to_string().len();
+                    singleline_shape = singleline_shape + table_width;
                 }
             }
             // TODO: Parentheses/UnOp, do we need to do more checking?
@@ -375,15 +396,18 @@ fn function_args_multiline_heuristic(
 fn format_argument_multiline(ctx: &Context, argument: &Expression, shape: Shape) -> Expression {
     // First format the argument assuming infinite width
     let infinite_width_argument = format_expression(ctx, argument, shape.with_infinite_width());
+    let over_budget = shape
+        .add_width(strip_trivia(&infinite_width_argument).to_string().len())
+        .over_budget();
 
     // If the argument fits, great! Otherwise, see if we can hang the expression
     // If we can, use that instead (as it provides a nicer output). If not, format normally without infinite width
     // Also: if the argument contains comments, it should be multilined
-    if argument.has_inline_comments()
-        || shape
-            .add_width(strip_trivia(&infinite_width_argument).to_string().len())
-            .over_budget()
+    if over_budget
+        && matches!(&infinite_width_argument, Expression::TableConstructor(table) if !table.fields().is_empty())
     {
+        format_expression_with_expanded_table(ctx, argument, shape)
+    } else if argument.has_inline_comments() || over_budget {
         if trivia_util::can_hang_expression(argument) {
             hang_expression(ctx, argument, shape, Some(1))
         } else {
@@ -461,8 +485,9 @@ pub fn format_function_args(
             // If there is a comment present anywhere in between the start parentheses and end parentheses, we should keep it multiline
             let force_mutliline = function_args_contains_comments(parentheses, arguments);
 
-            let is_multiline =
-                force_mutliline || function_args_multiline_heuristic(ctx, arguments, shape);
+            let mut expanded_tables = Vec::new();
+            let is_multiline = force_mutliline
+                || function_args_multiline_heuristic(ctx, arguments, shape, &mut expanded_tables);
 
             // Handle special case: we want to go multiline, but we have a single argument which is a table constructor
             // In this case, we want to hug the table braces with the parentheses.
@@ -504,8 +529,22 @@ pub fn format_function_args(
                 let end_parens = format_token_reference(ctx, end_parens, shape);
                 let parentheses = ContainedSpan::new(start_parens, end_parens);
 
-                let mut arguments =
-                    format_punctuated(ctx, arguments, shape + shape_increment, format_expression);
+                let argument_shape = shape + shape_increment;
+                let mut arguments = if expanded_tables.is_empty() {
+                    format_punctuated(ctx, arguments, argument_shape, format_expression)
+                } else {
+                    let mut expanded_tables = expanded_tables.into_iter().peekable();
+                    let mut index = 0;
+                    format_punctuated(ctx, arguments, argument_shape, |ctx, argument, shape| {
+                        let expand_table = expanded_tables.next_if_eq(&index).is_some();
+                        index += 1;
+                        if expand_table {
+                            format_expression_with_expanded_table(ctx, argument, shape)
+                        } else {
+                            format_expression(ctx, argument, shape)
+                        }
+                    })
+                };
 
                 // HACK: if there was more than one newline before each argument, then it will be incorrectly preserved
                 // leading to weird formatting (https://github.com/JohnnyMorganz/StyLua/issues/290#issuecomment-964428535)

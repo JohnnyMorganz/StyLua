@@ -590,14 +590,28 @@ pub fn format_table_constructor(
             format_field,
             shape,
         ),
-        TableType::MultiLine => format_multiline_table(
-            ctx,
-            table_constructor.braces(),
-            table_constructor.fields(),
-            format_field,
-            shape,
-        ),
+        TableType::MultiLine => {
+            return format_expanded_table_constructor(ctx, table_constructor, shape)
+        }
     };
+
+    TableConstructor::new()
+        .with_braces(braces)
+        .with_fields(fields)
+}
+
+pub(super) fn format_expanded_table_constructor(
+    ctx: &Context,
+    table_constructor: &TableConstructor,
+    shape: Shape,
+) -> TableConstructor {
+    let (braces, fields) = format_multiline_table(
+        ctx,
+        table_constructor.braces(),
+        table_constructor.fields(),
+        format_field,
+        shape,
+    );
 
     TableConstructor::new()
         .with_braces(braces)

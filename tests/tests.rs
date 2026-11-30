@@ -20,6 +20,65 @@ fn test_standard() {
 }
 
 #[test]
+fn test_function_call_hugs_long_table_on_first_pass() {
+    const EXPANDED_TABLE: &str =
+        "f(x, {\n\ta,\n\tb,\n\tc,\n\td,\n\te,\n\tf,\n\tg,\n\th,\n\ti,\n})\n";
+
+    for (column_width, input, expected) in [
+        (
+            120,
+            r#"assert.are.same({ true, false, false, false },
+  { forms.keeps("heading", "identifier"), forms.keeps("heading", "style"),
+    forms.keeps("div", "identifier"), forms.keeps("span", "identifier") })"#,
+            concat!(
+                "assert.are.same({ true, false, false, false }, {\n",
+                "\tforms.keeps(\"heading\", \"identifier\"),\n",
+                "\tforms.keeps(\"heading\", \"style\"),\n",
+                "\tforms.keeps(\"div\", \"identifier\"),\n",
+                "\tforms.keeps(\"span\", \"identifier\"),\n",
+                "})\n"
+            ),
+        ),
+        (30, "f(x, {a,b,c,d,e,f,g,h,i})", EXPANDED_TABLE),
+        (30, "f(x, ({a,b,c,d,e,f,g,h,i}))", EXPANDED_TABLE),
+    ] {
+        let config = Config {
+            column_width,
+            ..Config::default()
+        };
+        let first = format_code(input, config, None, OutputVerification::Full).unwrap();
+        let second = format_code(&first, config, None, OutputVerification::Full).unwrap();
+        assert_eq!(first, expected);
+        assert_eq!(first, second);
+    }
+}
+
+#[test]
+fn test_multiline_function_call_expands_wide_table_on_first_pass() {
+    let config = Config {
+        column_width: 46,
+        ..Config::default()
+    };
+    let input =
+        "render_table_with_all_the_detailed_defaults(x, {alpha=11,beta=22,gamma=33,delta=44})";
+    let expected = concat!(
+        "render_table_with_all_the_detailed_defaults(\n",
+        "\tx,\n",
+        "\t{\n",
+        "\t\talpha = 11,\n",
+        "\t\tbeta = 22,\n",
+        "\t\tgamma = 33,\n",
+        "\t\tdelta = 44,\n",
+        "\t}\n",
+        ")\n"
+    );
+    let first = format_code(input, config, None, OutputVerification::Full).unwrap();
+    let second = format_code(&first, config, None, OutputVerification::Full).unwrap();
+    assert_eq!(first, expected);
+    assert_eq!(first, second);
+}
+
+#[test]
 fn test_full_moon_test_suite() {
     insta::glob!("inputs-full_moon/*.lua", |path| {
         let contents = std::fs::read_to_string(path).unwrap();
