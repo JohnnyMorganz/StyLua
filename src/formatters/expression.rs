@@ -30,7 +30,7 @@ use crate::{
             format_anonymous_function, format_call, format_function_call, FunctionCallNextNode,
         },
         general::{format_contained_span, format_end_token, format_token_reference, EndTokenType},
-        table::format_table_constructor,
+        table::{format_expanded_table_constructor, format_table_constructor},
         trivia::{
             strip_leading_trivia, strip_trivia, FormatTriviaType, UpdateLeadingTrivia,
             UpdateTrailingTrivia, UpdateTrivia,
@@ -62,6 +62,8 @@ macro_rules! fmt_op {
 enum ExpressionContext {
     /// Standard expression, with no special context
     Standard,
+    /// The enclosing call has already decided that this table argument must expand.
+    ExpandedTableArgument,
     /// The expression originates from a [`Prefix`] node. The special context here is that the expression will
     /// always be wrapped in parentheses.
     Prefix,
@@ -191,6 +193,19 @@ pub fn format_expression(ctx: &Context, expression: &Expression, shape: Shape) -
     format_expression_internal(ctx, expression, ExpressionContext::Standard, shape)
 }
 
+pub(super) fn format_expression_with_expanded_table(
+    ctx: &Context,
+    expression: &Expression,
+    shape: Shape,
+) -> Expression {
+    format_expression_internal(
+        ctx,
+        expression,
+        ExpressionContext::ExpandedTableArgument,
+        shape,
+    )
+}
+
 /// Internal expression formatter, with access to expression context
 fn format_expression_internal(
     ctx: &Context,
@@ -222,9 +237,13 @@ fn format_expression_internal(
         Expression::Symbol(token_reference) => {
             Expression::Symbol(format_token_reference(ctx, token_reference, shape))
         }
-        Expression::TableConstructor(table_constructor) => Expression::TableConstructor(Box::new(
-            format_table_constructor(ctx, table_constructor, shape),
-        )),
+        Expression::TableConstructor(table_constructor) => {
+            let format_table = match context {
+                ExpressionContext::ExpandedTableArgument => format_expanded_table_constructor,
+                _ => format_table_constructor,
+            };
+            Expression::TableConstructor(Box::new(format_table(ctx, table_constructor, shape)))
+        }
         Expression::Var(var) => Expression::Var(format_var(ctx, var, shape)),
 
         #[cfg(feature = "luau")]
@@ -261,7 +280,11 @@ fn format_expression_internal(
                 let (leading_comments, trailing_comments) =
                     contained_span_comments(ctx, contained, shape);
 
-                format_expression(ctx, expression, shape)
+                let context = match context {
+                    ExpressionContext::ExpandedTableArgument => context,
+                    _ => ExpressionContext::Standard,
+                };
+                format_expression_internal(ctx, expression, context, shape)
                     .update_leading_trivia(FormatTriviaType::Append(leading_comments))
                     .update_trailing_trivia(FormatTriviaType::Append(trailing_comments))
             } else {
