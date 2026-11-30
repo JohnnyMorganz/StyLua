@@ -30,6 +30,9 @@ jobs:
           - os: windows-latest
             artifact-name: stylua-windows-x86_64
             cargo-target: x86_64-pc-windows-msvc
+          - os: windows-11-arm
+            artifact-name: stylua-windows-aarch64
+            cargo-target: aarch64-pc-windows-msvc
           - os: ubuntu-22.04
             artifact-name: stylua-linux-x86_64
             cargo-target: x86_64-unknown-linux-gnu
@@ -69,7 +72,7 @@ jobs:
         run: |
           mkdir -p staging
 
-          if [ "${{ matrix.os }}" = "windows-latest" ]; then
+          if [ "${{ runner.os }}" = "Windows" ]; then
             cp "output/${{ matrix.cargo-target }}/release/stylua.exe" staging/
             cd staging
             7z a ../release.zip *
