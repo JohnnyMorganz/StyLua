@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Luau: Added support for `while local` / `while const` condition bindings in `while` loops (e.g. `while local line = reader:nextLine() do ... end`)
+
 ## [2.6.0] - 2026-10-10
 
 ### Added
