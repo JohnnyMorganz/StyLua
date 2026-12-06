@@ -25,11 +25,13 @@ pub struct Opt {
     #[structopt(long = "stdin-filepath", parse(from_os_str))]
     pub stdin_filepath: Option<PathBuf>,
 
-    /// Search parent directories for stylua.toml, if not found in current directory.
-    /// Ignored if config_path is provided.
+    /// Extend the search for stylua.toml or .stylua.toml beyond the working directory.
     ///
-    /// Keeps searching recursively up the parent directory tree, until the root directory is reached.
-    /// If not found, looks in $XDG_CONFIG_HOME or $XDG_CONFIG_HOME/stylua.
+    /// The configuration search is skipped when --config-path is provided. If no configuration
+    /// is found in the parent directories, StyLua also checks the user configuration directories.
+    ///
+    /// With --respect-ignores, also search parent directories for .styluaignore when checking
+    /// an explicit absolute file path, including the path given to --stdin-filepath.
     #[structopt(short, long)]
     pub search_parent_directories: bool,
 
