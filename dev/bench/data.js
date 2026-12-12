@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797085348805,
+  "lastUpdate": 1797087576632,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18563,6 +18563,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 11348464,
             "range": "± 164912",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "johnnymorganz@outlook.com",
+            "name": "JohnnyMorganz",
+            "username": "JohnnyMorganz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a6e8ecf6b19d0385a9323f8be3b6dea358bbaf4a",
+          "message": "Use OIDC trusted publishing for VS Code Marketplace release (#1209)\n\n* Use OIDC trusted publishing for VS Code Marketplace release\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011iB6YGxUahJxpoTUcRiRw9\n\n* Use trusted publishing (OIDC) for VS Code Marketplace and Open VSX\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011iB6YGxUahJxpoTUcRiRw9\n\n* Drop comments from extension release workflow\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011iB6YGxUahJxpoTUcRiRw9\n\n* Pin Node 22 in extension release workflow\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011iB6YGxUahJxpoTUcRiRw9\n\n* Remove setup-node from extension release workflow\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011iB6YGxUahJxpoTUcRiRw9\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-12-12T15:58:05+01:00",
+          "tree_id": "bb803be7d4e9fc11cf4aec4878507f2ab1ef57c4",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/a6e8ecf6b19d0385a9323f8be3b6dea358bbaf4a"
+        },
+        "date": 1797087575371,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 13912782,
+            "range": "± 55504",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 112643107,
+            "range": "± 304457",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 8698858,
+            "range": "± 153816",
             "unit": "ns/iter"
           }
         ]
