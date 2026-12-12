@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797083379463,
+  "lastUpdate": 1797083405104,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18437,6 +18437,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 15472453,
             "range": "± 300235",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "faa21d96d2a2b0a8bd88704f2a397eba3af41a50",
+          "message": "Bump terser from 5.46.0 to 5.51.4 in /stylua-vscode (#1203)",
+          "timestamp": "2026-12-12T14:48:17+01:00",
+          "tree_id": "8656061e9d686d309a195e0a13cc002d233d09ea",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/faa21d96d2a2b0a8bd88704f2a397eba3af41a50"
+        },
+        "date": 1797083403650,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 20333681,
+            "range": "± 236674",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 168948215,
+            "range": "± 540561",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 12824904,
+            "range": "± 104044",
             "unit": "ns/iter"
           }
         ]
