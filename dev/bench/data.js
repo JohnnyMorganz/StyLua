@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797083440632,
+  "lastUpdate": 1797085348805,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18521,6 +18521,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 15820010,
             "range": "± 95834",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "johnnymorganz@outlook.com",
+            "name": "JohnnyMorganz",
+            "username": "JohnnyMorganz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "91ba016d45a83f8c53b5406faddb880bc26f97cd",
+          "message": "Fix npm smoketest on Windows runners without unzip (#1210)",
+          "timestamp": "2026-12-12T14:20:34Z",
+          "tree_id": "88ae2068228e0d252c7030af89f0d2a984fa18a9",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/91ba016d45a83f8c53b5406faddb880bc26f97cd"
+        },
+        "date": 1797085347825,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 19060349,
+            "range": "± 89199",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 162972065,
+            "range": "± 1069943",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 11348464,
+            "range": "± 164912",
             "unit": "ns/iter"
           }
         ]
