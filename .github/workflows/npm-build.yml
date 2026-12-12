@@ -41,7 +41,12 @@ jobs:
           curl -fsSL \
             "https://github.com/johnnymorganz/stylua/releases/download/${{ steps.version.outputs.tag }}/${{ matrix.gh-artifact }}.zip" \
             -o release.zip
-          unzip release.zip -d "stylua-npm-bin/platforms/${{ matrix.platform-dir }}/"
+          dest="stylua-npm-bin/platforms/${{ matrix.platform-dir }}/"
+          if command -v unzip >/dev/null 2>&1; then
+            unzip release.zip -d "$dest"
+          else
+            7z x release.zip -o"$dest"
+          fi
           rm release.zip
 
       - name: Pack platform and main packages
