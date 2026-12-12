@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1791724153540,
+  "lastUpdate": 1797081798157,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18353,6 +18353,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 16598686,
             "range": "± 210779",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "98965493+annieetang@users.noreply.github.com",
+            "name": "Annie Tang",
+            "username": "annieetang"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "17fc06329747cbbbeca8cced89ce25d03d9bacf8",
+          "message": "add support for `while local` and `while const` (#1199)",
+          "timestamp": "2026-12-12T14:21:23+01:00",
+          "tree_id": "4e3462c2224a0583a414adc201acdd72c1f70863",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/17fc06329747cbbbeca8cced89ce25d03d9bacf8"
+        },
+        "date": 1797081797132,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 26892524,
+            "range": "± 251038",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 218712291,
+            "range": "± 1231392",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 14782149,
+            "range": "± 161769",
             "unit": "ns/iter"
           }
         ]
