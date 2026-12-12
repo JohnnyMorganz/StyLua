@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797081798157,
+  "lastUpdate": 1797083379463,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18395,6 +18395,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 14782149,
             "range": "± 161769",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2379ba1021aa6cba9efbac873bfd0ad4cd5bf891",
+          "message": "Bump glob from 7.2.0 to 14.0.6 in /stylua-vscode (#1208)",
+          "timestamp": "2026-12-12T14:47:36+01:00",
+          "tree_id": "ebe37044abf8b3170655abab706f8ef60b15c054",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/2379ba1021aa6cba9efbac873bfd0ad4cd5bf891"
+        },
+        "date": 1797083378306,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 28960022,
+            "range": "± 340087",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 226075616,
+            "range": "± 668464",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 15472453,
+            "range": "± 300235",
             "unit": "ns/iter"
           }
         ]
