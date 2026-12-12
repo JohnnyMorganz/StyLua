@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # Required for Marketplace trusted publishing (OIDC)
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
@@ -20,7 +20,6 @@ jobs:
         working-directory: stylua-vscode
         run: npx @vscode/vsce publish --oidc
 
-      # Requires a Trusted Publisher registration for this repo/workflow in the Open VSX web UI
       - name: Publish OpenVSX Extension
         working-directory: stylua-vscode
         run: npx ovsx publish --trusted-publishing
