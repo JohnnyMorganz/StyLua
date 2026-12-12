@@ -9,28 +9,18 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write # Required for OIDC login to Azure
+      id-token: write # Required for Marketplace trusted publishing (OIDC)
     steps:
       - uses: actions/checkout@v4
 
       - run: npm ci
         working-directory: stylua-vscode
 
-      # Authenticates via GitHub OIDC (workload identity federation) - no long-lived PAT.
-      # Requires AZURE_CLIENT_ID, AZURE_TENANT_ID and AZURE_SUBSCRIPTION_ID repository variables/secrets.
-      - name: Azure login (OIDC)
-        uses: azure/login@v2
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-          allow-no-subscriptions: true
-
       - name: Publish VSCode Extension
         working-directory: stylua-vscode
-        run: npx @vscode/vsce publish --azure-credential
+        run: npx @vscode/vsce publish --oidc
 
-      # Open VSX does not support trusted publishing, so this still uses a token
+      # Requires a Trusted Publisher registration for this repo/workflow in the Open VSX web UI
       - name: Publish OpenVSX Extension
         working-directory: stylua-vscode
-        run: npx ovsx publish --pat ${{ secrets.OVSX_TOKEN }}
+        run: npx ovsx publish --trusted-publishing
