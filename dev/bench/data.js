@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797083405104,
+  "lastUpdate": 1797083440632,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18479,6 +18479,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 12824904,
             "range": "± 104044",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f82b20af51eba8d0f9508d9d20486046c3d54bd1",
+          "message": "Bump cross-spawn from 7.0.3 to 7.1.2 in /stylua-vscode (#1201)",
+          "timestamp": "2026-12-12T14:48:33+01:00",
+          "tree_id": "c1aebb52d88d87004514ef39bdf60097352414a7",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/f82b20af51eba8d0f9508d9d20486046c3d54bd1"
+        },
+        "date": 1797083439411,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 25982021,
+            "range": "± 207239",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 219235112,
+            "range": "± 1571626",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 15820010,
+            "range": "± 95834",
             "unit": "ns/iter"
           }
         ]
