@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797170943295,
+  "lastUpdate": 1797171451606,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18857,6 +18857,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 13050816,
             "range": "± 203780",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "118530756+maoxor@users.noreply.github.com",
+            "name": "mao",
+            "username": "maoxor"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b1b0ae6c1150311666859d377cf52774ab998189",
+          "message": "Fix --verify false positive on nested parentheses (#1181)\n\nThe verifier removed a single level of parentheses, while the formatter can collapse ((x)) into x or (x), so any doubled parentheses were reported as a possible change in the AST.\n\nCo-authored-by: JohnnyMorganz <johnnymorganz@outlook.com>",
+          "timestamp": "2026-12-13T14:15:32Z",
+          "tree_id": "ff6df222c906d694e003870c7c5659536aadd268",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/b1b0ae6c1150311666859d377cf52774ab998189"
+        },
+        "date": 1797171450598,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 19048586,
+            "range": "± 50150",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 162246535,
+            "range": "± 400445",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 11535896,
+            "range": "± 160790",
             "unit": "ns/iter"
           }
         ]
