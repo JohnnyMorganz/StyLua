@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Luau: Added support for `while local` / `while const` condition bindings in `while` loops (e.g. `while local line = reader:nextLine() do ... end`)
 - Added a pre-built binary release for Windows ARM64 (`stylua-windows-aarch64.zip`) ([#1195](https://github.com/JohnnyMorganz/StyLua/issues/1195))
 
+### Fixed
+
+- Fixed a panic when hanging a floor division (`//`) expression, or formatting one with comments around the operator, when only the `luau` feature is enabled ([#1190](https://github.com/JohnnyMorganz/StyLua/issues/1190))
+
 ## [2.6.0] - 2026-10-10
 
 ### Added
