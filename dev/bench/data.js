@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797172138153,
+  "lastUpdate": 1797174019322,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -19067,6 +19067,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 16019453,
             "range": "± 87065",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "johnnymorganz@outlook.com",
+            "name": "JohnnyMorganz",
+            "username": "JohnnyMorganz"
+          },
+          "committer": {
+            "email": "johnnymorganz@outlook.com",
+            "name": "JohnnyMorganz",
+            "username": "JohnnyMorganz"
+          },
+          "distinct": true,
+          "id": "5b8e3eb3b415b312bab9d185a05b7deffc859c9f",
+          "message": "v2.7.0",
+          "timestamp": "2026-12-13T15:57:52+01:00",
+          "tree_id": "eda6153a1d51cec472b488222e44d144cfd6feb3",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/5b8e3eb3b415b312bab9d185a05b7deffc859c9f"
+        },
+        "date": 1797174018096,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 22358710,
+            "range": "± 830237",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 171775970,
+            "range": "± 570547",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 13285416,
+            "range": "± 171703",
             "unit": "ns/iter"
           }
         ]
