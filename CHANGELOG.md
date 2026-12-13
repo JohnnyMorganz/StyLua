@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed `--verify` panicking on hexadecimal floats such as `0x1p4` or `0xA.8p0` (Lua 5.2+) and on hexadecimal integers above `0x7fffffffffffffff`
 - Fixed `--verify` reporting that the output AST may be different when the input has nested parentheses such as `((x))`
 - Fixed function calls with a multiline anonymous function argument being expanded when `collapse_simple_statement = "Input"`, instead of keeping the function hugged to the call parentheses ([#1175](https://github.com/JohnnyMorganz/StyLua/issues/1175))
+- Fixed a single-line comment before `do` in a numeric `for` loop, or right after the opening parenthesis of a hanging condition, commenting out the code that followed it ([#1176](https://github.com/JohnnyMorganz/StyLua/issues/1176))
 
 ## [2.6.0] - 2026-10-10
 
