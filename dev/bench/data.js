@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797170184056,
+  "lastUpdate": 1797170344513,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18731,6 +18731,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 8714648,
             "range": "± 201107",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "36384389+FelixDMxx@users.noreply.github.com",
+            "name": "Felix",
+            "username": "FelixDMxx"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "540637f2c0f17e0c9fd6d6dab93b403b8e500b5d",
+          "message": "Fix floor division panic when only luau feature is enabled (#1192)\n\nBinOp::DoubleSlash is available with the luau feature, but the trivia\nmatches in trivia.rs and trivia_util.rs only handled it under lua53, so\nhanging a `//` expression or formatting one with comments around the\noperator panicked with \"unknown node DoubleSlash\" in luau-only builds.\n\nFixes #1190\n\nCo-authored-by: JohnnyMorganz <johnnymorganz@outlook.com>",
+          "timestamp": "2026-12-13T13:57:21Z",
+          "tree_id": "987a159e10abd20f30e052b0b8cd4ef54d992b2b",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/540637f2c0f17e0c9fd6d6dab93b403b8e500b5d"
+        },
+        "date": 1797170343346,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 20801447,
+            "range": "± 410685",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 169177146,
+            "range": "± 411578",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 12964915,
+            "range": "± 118265",
             "unit": "ns/iter"
           }
         ]
