@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797087576632,
+  "lastUpdate": 1797169405531,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18605,6 +18605,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 8698858,
             "range": "± 153816",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e9e1e9f9c103929ff4329a5925f072921c0d172f",
+          "message": "Bump fast-uri from 3.1.8 to 3.1.9 in /stylua-vscode (#1183)\n\nBumps [fast-uri](https://github.com/fastify/fast-uri) from 3.1.8 to 3.1.9.\n- [Release notes](https://github.com/fastify/fast-uri/releases)\n- [Commits](https://github.com/fastify/fast-uri/compare/v3.1.8...v3.1.9)\n\n---\nupdated-dependencies:\n- dependency-name: fast-uri\n  dependency-version: 3.1.9\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-13T14:41:50+01:00",
+          "tree_id": "07a1337159f4a33755264dd3516019ac6d2526bc",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/e9e1e9f9c103929ff4329a5925f072921c0d172f"
+        },
+        "date": 1797169404415,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 19178235,
+            "range": "± 859842",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 127442744,
+            "range": "± 2943343",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 9926668,
+            "range": "± 316908",
             "unit": "ns/iter"
           }
         ]
