@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797171639107,
+  "lastUpdate": 1797171738954,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18941,6 +18941,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 15960789,
             "range": "± 69897",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "efb49bba6e2718bca9ccc919b0c02333fa73113f",
+          "message": "Bump serialize-javascript, @vscode/test-cli, mocha and terser-webpack-plugin in /stylua-vscode (#1207)\n\nBump serialize-javascript, @vscode/test-cli, mocha and terser-webpack-plugin\n\nRemoves [serialize-javascript](https://github.com/yahoo/serialize-javascript). It's no longer used after updating ancestor dependencies [serialize-javascript](https://github.com/yahoo/serialize-javascript), [@vscode/test-cli](https://github.com/Microsoft/vscode-test-cli), [mocha](https://github.com/mochajs/mocha) and [terser-webpack-plugin](https://github.com/webpack/minimizer-webpack-plugin). These dependencies need to be updated together.\n\n\nRemoves `serialize-javascript`\n\nUpdates `@vscode/test-cli` from 0.0.12 to 0.0.16\n- [Release notes](https://github.com/Microsoft/vscode-test-cli/releases)\n- [Changelog](https://github.com/microsoft/vscode-test-cli/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/Microsoft/vscode-test-cli/commits/v0.0.16)\n\nUpdates `mocha` from 10.8.2 to 12.0.3\n- [Release notes](https://github.com/mochajs/mocha/releases)\n- [Changelog](https://github.com/mochajs/mocha/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/mochajs/mocha/compare/v10.8.2...v12.0.3)\n\nUpdates `terser-webpack-plugin` from 5.3.16 to 5.6.1\n- [Release notes](https://github.com/webpack/minimizer-webpack-plugin/releases)\n- [Changelog](https://github.com/webpack/minimizer-webpack-plugin/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/webpack/minimizer-webpack-plugin/compare/v5.3.16...v5.6.1)\n\n---\nupdated-dependencies:\n- dependency-name: \"@vscode/test-cli\"\n  dependency-version: 0.0.16\n  dependency-type: direct:development\n- dependency-name: mocha\n  dependency-version: 12.0.3\n  dependency-type: direct:development\n- dependency-name: serialize-javascript\n  dependency-version:\n  dependency-type: indirect\n- dependency-name: terser-webpack-plugin\n  dependency-version: 5.6.1\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-13T15:20:14+01:00",
+          "tree_id": "5e941bbd0d829aac159343cbc17def9c1ccba83e",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/efb49bba6e2718bca9ccc919b0c02333fa73113f"
+        },
+        "date": 1797171737784,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 26146391,
+            "range": "± 260715",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 218396063,
+            "range": "± 1134272",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 15844257,
+            "range": "± 102092",
             "unit": "ns/iter"
           }
         ]
