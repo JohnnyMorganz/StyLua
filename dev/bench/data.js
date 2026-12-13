@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797171738954,
+  "lastUpdate": 1797171900338,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18983,6 +18983,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 15844257,
             "range": "± 102092",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "kedismea@gmail.com",
+            "name": "Lay",
+            "username": "Lay-quq"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7c63a9bda43582ba6075d7ed2c20e7ebd45aee97",
+          "message": "Keep multiline function arguments hugged with Input collapse mode (#1179)\n\nWith `collapse_simple_statement = \"Input\"`, the function call argument\nheuristic checked whether an anonymous function argument was expanded\nusing the reformatted argument. The reformatted node no longer has the\ninput positions that `Input` mode relies on, so a multiline function was\ntreated as collapsed, its single-line width counted against the column\nwidth, and the whole call was expanded.\n\nUse the original argument's function body for that check instead.\n\nFixes #1175\n\nCo-authored-by: Lay-quq <187484661+Lay-quq@users.noreply.github.com>\nCo-authored-by: JohnnyMorganz <johnnymorganz@outlook.com>",
+          "timestamp": "2026-12-13T14:22:42Z",
+          "tree_id": "474a232f9ac709ee2e39b1c7df4e7e7cd239e5f5",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/7c63a9bda43582ba6075d7ed2c20e7ebd45aee97"
+        },
+        "date": 1797171899294,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 26742981,
+            "range": "± 676477",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 216917984,
+            "range": "± 2107544",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 14733976,
+            "range": "± 1257532",
             "unit": "ns/iter"
           }
         ]
