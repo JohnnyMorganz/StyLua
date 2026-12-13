@@ -164,6 +164,15 @@ vendor/
 
 running `stylua .` will ignore the `vendor/` directory.
 
+When passing an explicit file path (including `--stdin-filepath`) with
+`--respect-ignores`, use an absolute path and add `--search-parent-directories`
+to find a `.styluaignore` above the working directory. For example, from a
+project subdirectory:
+
+```sh
+stylua --respect-ignores --search-parent-directories "$PWD/foo.lua"
+```
+
 ### Filtering when using stdin
 
 If you are formatting stdin by specifying `-` as the filename (usually as part of an editor integration)

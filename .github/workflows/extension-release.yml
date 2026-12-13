@@ -7,6 +7,9 @@ jobs:
   extension-release:
     name: Release Extension
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
@@ -15,8 +18,8 @@ jobs:
 
       - name: Publish VSCode Extension
         working-directory: stylua-vscode
-        run: npx vsce publish --pat ${{ secrets.MARKETPLACE_TOKEN }}
+        run: npx @vscode/vsce publish --oidc
 
       - name: Publish OpenVSX Extension
         working-directory: stylua-vscode
-        run: npx ovsx publish --pat ${{ secrets.OVSX_TOKEN }}
+        run: npx ovsx publish --trusted-publishing

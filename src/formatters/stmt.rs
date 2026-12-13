@@ -37,7 +37,7 @@ use crate::{
     shape::Shape,
 };
 #[cfg(feature = "luau")]
-use full_moon::ast::luau::IfConditionBinding;
+use full_moon::ast::luau::ConditionBinding;
 use full_moon::{
     ast::{
         punctuated::Punctuated, Block, Call, Do, ElseIf, Expression, FunctionArgs, FunctionCall,
@@ -343,11 +343,11 @@ fn should_indent_further<'a>(trivia: impl Iterator<Item = &'a Token>, shape: Sha
 #[cfg(feature = "luau")]
 fn hang_if_condition_binding(
     ctx: &Context,
-    binding: IfConditionBinding,
+    binding: ConditionBinding,
     shape: Shape,
     hang_condition: bool,
     keyword_has_comments: bool,
-) -> IfConditionBinding {
+) -> ConditionBinding {
     let newline = vec![create_newline_trivia(ctx)];
     let equal_token = if !hang_condition {
         binding.equal_token().to_owned()
@@ -869,12 +869,29 @@ pub fn format_while_block(ctx: &Context, while_block: &While, shape: Shape) -> W
     // Remove parentheses around the condition
     let condition = remove_condition_parentheses(while_block.condition().to_owned());
 
+    // Format the `local <name> =` binding (`while local` / `while const`), if present
+    #[cfg(feature = "luau")]
+    let binding_has_comments = while_block
+        .binding()
+        .is_some_and(trivia_util::contains_comments);
+    #[cfg(not(feature = "luau"))]
+    let binding_has_comments = false;
+    #[cfg(feature = "luau")]
+    let binding = while_block
+        .binding()
+        .map(|binding| format_if_condition_binding(ctx, binding, shape));
+    #[cfg(feature = "luau")]
+    let binding_width = binding.as_ref().map_or(0, if_condition_binding_width);
+    #[cfg(not(feature = "luau"))]
+    let binding_width = 0;
+
     let singleline_while_token = fmt_symbol!(ctx, while_block.while_token(), "while ", shape);
-    let singleline_condition = format_expression(ctx, &condition, shape + 6);
+    let singleline_condition = format_expression(ctx, &condition, shape + 6 + binding_width);
     let singleline_do_token = fmt_symbol!(ctx, while_block.do_token(), " do", shape);
 
     // Determine if we need to hang the condition
-    let singleline_shape = shape + (6 + 3 + strip_trivia(&singleline_condition).to_string().len()); // 6 = "while ", 3 = " do"
+    let singleline_shape =
+        shape + (6 + 3 + binding_width + strip_trivia(&singleline_condition).to_string().len()); // 6 = "while ", 3 = " do"
     let require_multiline_expression = singleline_shape.over_budget()
         || while_block
             .while_token()
@@ -882,22 +899,61 @@ pub fn format_while_block(ctx: &Context, while_block: &While, shape: Shape) -> W
         || while_block
             .do_token()
             .has_leading_comments(CommentSearch::All)
+        || binding_has_comments
         || trivia_util::contains_comments(&condition);
 
-    let while_token = match require_multiline_expression {
-        true => fmt_symbol!(ctx, while_block.while_token(), "while", shape)
-            .update_trailing_trivia(FormatTriviaType::Append(vec![create_newline_trivia(ctx)])),
-        false => singleline_while_token,
+    // When multilining with a binding, the binding stays on the `while` line and the condition
+    // hangs below it, so the newline goes after the binding rather than after `while`.
+    #[cfg(feature = "luau")]
+    let while_token_has_comments = while_block
+        .while_token()
+        .has_trailing_comments(CommentSearch::All);
+    #[cfg(not(feature = "luau"))]
+    let while_token_has_comments = false;
+
+    #[cfg(feature = "luau")]
+    let hang_condition = require_multiline_expression
+        && (binding.is_none()
+            || singleline_shape.over_budget()
+            || binding_has_comments
+            || trivia_util::contains_comments(&condition));
+    #[cfg(not(feature = "luau"))]
+    let hang_condition = require_multiline_expression;
+
+    #[cfg(feature = "luau")]
+    let binding = binding.map(|binding| {
+        hang_if_condition_binding(
+            ctx,
+            binding,
+            shape,
+            hang_condition,
+            while_token_has_comments,
+        )
+    });
+
+    #[cfg(feature = "luau")]
+    let has_binding = binding.is_some();
+    #[cfg(not(feature = "luau"))]
+    let has_binding = false;
+
+    let while_token = if require_multiline_expression && (!has_binding || while_token_has_comments)
+    {
+        fmt_symbol!(ctx, while_block.while_token(), "while", shape)
+            .update_trailing_trivia(FormatTriviaType::Append(vec![create_newline_trivia(ctx)]))
+    } else {
+        singleline_while_token
     }
     .update_leading_trivia(FormatTriviaType::Append(leading_trivia.to_owned()));
 
-    let condition = match require_multiline_expression {
+    let condition = match hang_condition {
         true => {
             let shape = shape.reset().increment_additional_indent();
             hang_expression_trailing_newline(ctx, &condition, shape, None).update_leading_trivia(
                 FormatTriviaType::Append(vec![create_indent_trivia(ctx, shape)]),
             )
         }
+        false if require_multiline_expression => singleline_condition
+            .update_trailing_trivia(FormatTriviaType::Append(vec![create_newline_trivia(ctx)])),
         false => singleline_condition,
     };
 
@@ -927,13 +983,18 @@ pub fn format_while_block(ctx: &Context, while_block: &While, shape: Shape) -> W
         FormatTriviaType::Append(trailing_trivia),
     );
 
-    while_block
+    let while_block = while_block
         .to_owned()
         .with_while_token(while_token)
         .with_condition(condition)
         .with_do_token(do_token)
         .with_block(block)
-        .with_end_token(end_token)
+        .with_end_token(end_token);
+
+    #[cfg(feature = "luau")]
+    let while_block = while_block.with_binding(binding);
+
+    while_block
 }
 
 /// Wrapper around `format_function_call`, but also handles adding the trivia around the function call.
