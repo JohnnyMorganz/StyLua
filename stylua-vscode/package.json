@@ -157,7 +157,7 @@
     "@vscode/test-cli": "^0.0.12",
     "@vscode/test-electron": "^3.1.0",
     "eslint": "^8.56.0",
-    "glob": "^7.1.6",
+    "glob": "^14.0.6",
     "mocha": "^10.8.2",
     "prettier": "^2.3.1",
     "ts-loader": "^9.2.8",
