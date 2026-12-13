@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797170716970,
+  "lastUpdate": 1797170943295,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18815,6 +18815,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 12943689,
             "range": "± 26076",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "mantas.kantautas@gmail.com",
+            "name": "Mantas Kantautas",
+            "username": "mkantautas"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f45a10f541e24d598a32a71b251e891d6ba0cbb8",
+          "message": "Fix sort requires moving requires above `local require = require(...)` (#1185)\n\nA require that rebinds `require` itself is no longer sortable, so it stays in place and splits its block. The requires after it, which call the new `require`, stay below it.\n\nCo-authored-by: JohnnyMorganz <johnnymorganz@outlook.com>",
+          "timestamp": "2026-12-13T14:07:21Z",
+          "tree_id": "cd8859558b79e39bf9192a4bf7a1c23728c12217",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/f45a10f541e24d598a32a71b251e891d6ba0cbb8"
+        },
+        "date": 1797170942524,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 20707591,
+            "range": "± 206600",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 170714346,
+            "range": "± 1067948",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 13050816,
+            "range": "± 203780",
             "unit": "ns/iter"
           }
         ]
