@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797171451606,
+  "lastUpdate": 1797171639107,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18899,6 +18899,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 11535896,
             "range": "± 160790",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "toyeshhm@gmail.com",
+            "name": "Toyeshh Medikonda",
+            "username": "toyeshhm"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "fa3561175b78f9039dbe8279f2a5e08ce3bee091",
+          "message": "Fix Docker install snippet (image name must be lowercase) and typos (#1177)\n\nFix Docker install snippet and typos\n\nThe README Docker snippet used `JohnnyMorganz/StyLua:2.6.0` as the\n`COPY --from` image. Docker image references must be lowercase, so this\nfails with \"invalid reference format: repository name must be\nlowercase\". Use `johnnymorganz/stylua`, the name the release workflow\npublishes to Docker Hub, and update the matching needle in\n.github/release.py so the version keeps being bumped on release.\n\nAlso fix typos:\n- README.md: preseve -> preserve\n- src/shape.rs: expontential -> exponential\n- src/formatters/functions.rs: COMPATABILITY -> COMPATIBILITY\n- src/cli/main.rs: Covert -> Convert",
+          "timestamp": "2026-12-13T15:18:46+01:00",
+          "tree_id": "ec95ff4cf6e85049cbeab241842f210092d7224e",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/fa3561175b78f9039dbe8279f2a5e08ce3bee091"
+        },
+        "date": 1797171638117,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 25780152,
+            "range": "± 107409",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 219357962,
+            "range": "± 843656",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 15960789,
+            "range": "± 69897",
             "unit": "ns/iter"
           }
         ]
