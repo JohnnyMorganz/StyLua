@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797171900338,
+  "lastUpdate": 1797172138153,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -19025,6 +19025,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 14733976,
             "range": "± 1257532",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "yangbai2026@gmail.com",
+            "name": "Yang Bai",
+            "username": "ybai08"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "dfb05911475f1184fca6578fcd3a346f21bc8df0",
+          "message": "Keep code after a single-line comment before `do` or after `(` (#1178)\n\nA comment before `do` in a numeric for loop, or right after the opening\nparenthesis of a hanging condition, was followed by the rest of the code on\nthe same line, commenting it out. Put `do` on its own line, as while and\ngeneric for already do, and hang the parenthesised expression when its\nopening parenthesis carries a single-line comment.\n\nFixes #1176\n\nCo-authored-by: ybai08 <271969568+ybai08@users.noreply.github.com>\nCo-authored-by: JohnnyMorganz <johnnymorganz@outlook.com>",
+          "timestamp": "2026-12-13T14:27:05Z",
+          "tree_id": "125339a131922d7b910e78fa60560a9b7cf90489",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/dfb05911475f1184fca6578fcd3a346f21bc8df0"
+        },
+        "date": 1797172136996,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 28218093,
+            "range": "± 456751",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 223557435,
+            "range": "± 1108549",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 16019453,
+            "range": "± 87065",
             "unit": "ns/iter"
           }
         ]
