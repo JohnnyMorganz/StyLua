@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797170344513,
+  "lastUpdate": 1797170716970,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18773,6 +18773,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 12964915,
             "range": "± 118265",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "118530756+maoxor@users.noreply.github.com",
+            "name": "mao",
+            "username": "maoxor"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "42da5e699f86494c3d8de7b4672c54d1b8a5862c",
+          "message": "Fix --verify panicking on hexadecimal floats (#1180)\n\nThe verifier normalises number literals by parsing them, and hit unreachable!() for Lua 5.2 hexadecimal floats (0x1p4, 0xA.8p0) and for hexadecimal integers above i64::MAX.\n\nCo-authored-by: JohnnyMorganz <johnnymorganz@outlook.com>",
+          "timestamp": "2026-12-13T14:03:39Z",
+          "tree_id": "a2589d3999b40f1d6cae6c3acc7deff0a725ba0d",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/42da5e699f86494c3d8de7b4672c54d1b8a5862c"
+        },
+        "date": 1797170715519,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 20550948,
+            "range": "± 90679",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 170512580,
+            "range": "± 563565",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 12943689,
+            "range": "± 26076",
             "unit": "ns/iter"
           }
         ]
