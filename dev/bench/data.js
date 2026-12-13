@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797170003275,
+  "lastUpdate": 1797170184056,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18689,6 +18689,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 14778849,
             "range": "± 275650",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "eliasalas279@gmail.com",
+            "name": "EliBot68",
+            "username": "EliBot68"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "2102d93331ae40c06cff31582e944d8a9abcf7bb",
+          "message": "docs: explain parent .styluaignore lookup (#1202)\n\n* docs: document parent .styluaignore lookup\n\n* docs: mention parent ignore lookup in CLI help\n\n* Tweak --help wording a bit\n\n---------\n\nCo-authored-by: JohnnyMorganz <johnnymorganz@outlook.com>",
+          "timestamp": "2026-12-13T13:54:51Z",
+          "tree_id": "aa68ceb08739dad9ab6f60a6b6e9bb8b3fcdaafb",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/2102d93331ae40c06cff31582e944d8a9abcf7bb"
+        },
+        "date": 1797170183092,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 14076056,
+            "range": "± 741522",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 113818810,
+            "range": "± 6831009",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 8714648,
+            "range": "± 201107",
             "unit": "ns/iter"
           }
         ]
