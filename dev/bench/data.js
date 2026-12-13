@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797169405531,
+  "lastUpdate": 1797170003275,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -18647,6 +18647,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 9926668,
             "range": "± 316908",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "56176095+TrapsterDK@users.noreply.github.com",
+            "name": "Martin Kuntz Jacobsen",
+            "username": "TrapsterDK"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5f161e98bd5078e6e2cdd625c12ba3a670845251",
+          "message": "Release a Windows ARM64 binary (#1197)\n\nCo-authored-by: JohnnyMorganz <johnnymorganz@outlook.com>",
+          "timestamp": "2026-12-13T13:51:34Z",
+          "tree_id": "ba9b950fd1180ea22b14992ec97b4b8f01dbf7bb",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/5f161e98bd5078e6e2cdd625c12ba3a670845251"
+        },
+        "date": 1797170001933,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 25844570,
+            "range": "± 283035",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 218658463,
+            "range": "± 1500386",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 14778849,
+            "range": "± 275650",
             "unit": "ns/iter"
           }
         ]
