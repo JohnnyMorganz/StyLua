@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-13
+
 ### Added
 
 - Luau: Added support for `while local` / `while const` condition bindings in `while` loops (e.g. `while local line = reader:nextLine() do ... end`)
@@ -949,7 +951,8 @@ This feature is enabled by default, it can be disabled using `--no-editorconfig`
 
 Initial alpha release
 
-[unreleased]: https://github.com/JohnnyMorganz/StyLua/compare/v2.6.0...HEAD
+[unreleased]: https://github.com/JohnnyMorganz/StyLua/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.7.0
 [2.6.0]: https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.6.0
 [2.5.2]: https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.5.2
 [2.5.1]: https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.5.1
