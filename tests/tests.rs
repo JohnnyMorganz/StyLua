@@ -20,6 +20,26 @@ fn test_standard() {
 }
 
 #[test]
+fn test_preserves_comments_after_named_table_keys() {
+    let config = Config {
+        syntax: LuaVersion::Lua51,
+        ..Config::default()
+    };
+
+    for comment in ["-- note\n", "--[[ note ]] "] {
+        let input = format!("return {{ name {comment}= 1 }}");
+        let comment = comment.trim_end();
+        let output = format_code(&input, config, None, OutputVerification::Full).unwrap();
+
+        assert_eq!(output.matches(comment).count(), 1, "{output}");
+        assert_eq!(
+            format_code(&output, config, None, OutputVerification::Full).unwrap(),
+            output
+        );
+    }
+}
+
+#[test]
 fn test_full_moon_test_suite() {
     insta::glob!("inputs-full_moon/*.lua", |path| {
         let contents = std::fs::read_to_string(path).unwrap();
