@@ -98,8 +98,11 @@ fn handle_field_key_equals_comments<T: Node>(
     equal: &TokenReference,
     shape: Shape,
 ) -> (Vec<Token>, TokenReference) {
-    // Get the current leading and trailing trivia around the key
-    let (key_leading_trivia, key_trailing_trivia) = key.surrounding_trivia();
+    // A named key's single token owns both leading and trailing trivia.
+    let mut key_tokens = key.tokens();
+    let first = key_tokens.next();
+    let last = key_tokens.next_back().or(first);
+    let key_trailing_trivia = last.into_iter().flat_map(TokenReference::trailing_trivia);
 
     // Take leading and trailing comments from the equal sign, and put it before the key
     let equal_sign_comments =
@@ -107,7 +110,7 @@ fn handle_field_key_equals_comments<T: Node>(
 
     // Join the key trailing comments with the equal sign comments, as we will move them to before the key.
     // Also adds in the necessary whitespace trivia
-    let key_leading_comments = trivia_util::comments(key_trailing_trivia.iter().copied())
+    let key_leading_comments = trivia_util::comments(key_trailing_trivia)
         .chain(equal_sign_comments)
         .flat_map(|trivia| {
             // Prepend an indent before the comment, and append a newline after the comments
@@ -119,9 +122,10 @@ fn handle_field_key_equals_comments<T: Node>(
         });
 
     // Join the new leading comments with the existing leading comments, and collect into into a Vec
-    let key_leading_comments = key_leading_trivia
-        .iter()
-        .map(|x| x.to_owned().to_owned())
+    let key_leading_comments = first
+        .into_iter()
+        .flat_map(TokenReference::leading_trivia)
+        .cloned()
         .chain(key_leading_comments)
         .collect::<Vec<_>>();
 
