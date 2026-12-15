@@ -395,9 +395,9 @@ dependencies = [
 
 [[package]]
 name = "full_moon"
-version = "3.1.0"
+version = "3.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e93b034e105ab618e1834ee44b734e4012c66e687d673b6754a2d676b38b6ac3"
+checksum = "8743fb71b33b7cf2eef6f3df6565df56443a3e29be2fb35e808a417a9fbc72c9"
 dependencies = [
  "bytecount",
  "cfg-if",

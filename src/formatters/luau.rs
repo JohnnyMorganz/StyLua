@@ -1659,6 +1659,76 @@ pub fn format_exported_type_function(
         .with_type_function(type_function)
 }
 
+/// Formats the `export` keyword, moving any comments before `next_token` onto it.
+/// The caller must strip the leading trivia of `next_token`.
+pub fn format_export_keyword(
+    ctx: &Context,
+    export_token: &TokenReference,
+    next_token: &TokenReference,
+    shape: Shape,
+) -> (TokenReference, Shape) {
+    let leading_trivia = vec![create_indent_trivia(ctx, shape)];
+
+    let formatted_export_token = format_symbol(
+        ctx,
+        &export_token.update_trailing_trivia(FormatTriviaType::Replace(vec![])),
+        &TokenReference::new(
+            vec![],
+            Token::new(TokenType::Identifier {
+                identifier: "export".into(),
+            }),
+            vec![],
+        ),
+        shape,
+    );
+
+    let mut trailing_trivia = Vec::new();
+    let mut on_new_line = false;
+    let mut moved_to_new_line = false;
+    for comment in comments(
+        export_token
+            .trailing_trivia()
+            .chain(next_token.leading_trivia()),
+    ) {
+        trailing_trivia.push(if on_new_line {
+            create_indent_trivia(ctx, shape)
+        } else {
+            Token::new(TokenType::spaces(1))
+        });
+
+        on_new_line = matches!(comment.token_type(), TokenType::SingleLineComment { .. });
+        trailing_trivia.push(comment);
+
+        if on_new_line {
+            trailing_trivia.push(create_newline_trivia(ctx));
+            moved_to_new_line = true;
+        }
+    }
+    trailing_trivia.push(if on_new_line {
+        create_indent_trivia(ctx, shape)
+    } else {
+        Token::new(TokenType::spaces(1))
+    });
+
+    let formatted_export_token =
+        formatted_export_token.update_trailing_trivia(FormatTriviaType::Replace(trailing_trivia));
+
+    let shape = if moved_to_new_line {
+        // A single-line comment pushed the rest of the statement onto a new line
+        shape.reset()
+    } else {
+        shape
+            + strip_leading_trivia(&formatted_export_token)
+                .to_string()
+                .len()
+    };
+
+    (
+        formatted_export_token.update_leading_trivia(FormatTriviaType::Append(leading_trivia)),
+        shape,
+    )
+}
+
 pub fn const_keyword_token_ref() -> TokenReference {
     TokenReference::new(
         vec![],
