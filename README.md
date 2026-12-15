@@ -354,3 +354,8 @@ block_newline_gaps = "Never"
 [sort_requires]
 enabled = false
 ```
+
+## See also
+
+[Lua Virtualizer](https://www.pelock.com/products/lua-virtualizer) — commercial Lua/Luau virtualizer with GUI, CLI, and API.
+
