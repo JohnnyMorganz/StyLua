@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-13
+
+### Added
+
+- Luau: Added support for `while local` / `while const` condition bindings in `while` loops (e.g. `while local line = reader:nextLine() do ... end`)
+- Added a pre-built binary release for Windows ARM64 (`stylua-windows-aarch64.zip`) ([#1195](https://github.com/JohnnyMorganz/StyLua/issues/1195))
+
+### Fixed
+
+- Fixed a panic when hanging a floor division (`//`) expression, or formatting one with comments around the operator, when only the `luau` feature is enabled ([#1190](https://github.com/JohnnyMorganz/StyLua/issues/1190))
+- Fixed sort requires moving requires above a `local require = require(...)` statement they depend on: a statement that rebinds `require` now stays in place and splits its block ([#993](https://github.com/JohnnyMorganz/StyLua/issues/993))
+- Fixed `--verify` panicking on hexadecimal floats such as `0x1p4` or `0xA.8p0` (Lua 5.2+) and on hexadecimal integers above `0x7fffffffffffffff`
+- Fixed `--verify` reporting that the output AST may be different when the input has nested parentheses such as `((x))`
+- Fixed function calls with a multiline anonymous function argument being expanded when `collapse_simple_statement = "Input"`, instead of keeping the function hugged to the call parentheses ([#1175](https://github.com/JohnnyMorganz/StyLua/issues/1175))
+- Fixed a single-line comment before `do` in a numeric `for` loop, or right after the opening parenthesis of a hanging condition, commenting out the code that followed it ([#1176](https://github.com/JohnnyMorganz/StyLua/issues/1176))
+
 ## [2.6.0] - 2026-10-10
 
 ### Added
@@ -935,7 +951,8 @@ This feature is enabled by default, it can be disabled using `--no-editorconfig`
 
 Initial alpha release
 
-[unreleased]: https://github.com/JohnnyMorganz/StyLua/compare/v2.6.0...HEAD
+[unreleased]: https://github.com/JohnnyMorganz/StyLua/compare/v2.7.0...HEAD
+[2.7.0]: https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.7.0
 [2.6.0]: https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.6.0
 [2.5.2]: https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.5.2
 [2.5.1]: https://github.com/JohnnyMorganz/StyLua/releases/tag/v2.5.1

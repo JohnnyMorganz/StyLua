@@ -322,6 +322,68 @@ end)
     );
 }
 
+const COLLAPSE_FUNCTION_ARGUMENT_INPUT: &str = r#"pcall(function()
+	return aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa == bbb
+end, 5)
+pcall(function() return aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa == bbb end, 5)
+foo(1, function()
+	return aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa == bbb
+end)
+pcall(function() return x end, 5)
+"#;
+
+#[test]
+fn test_collapse_simple_statement_input_keeps_multiline_function_argument_hug() {
+    let config = Config {
+        collapse_simple_statement: CollapseSimpleStatement::Input,
+        ..Config::default()
+    };
+
+    insta::assert_snapshot!(
+        format_code(COLLAPSE_FUNCTION_ARGUMENT_INPUT, config, None, OutputVerification::None).unwrap(),
+        @r###"
+    pcall(function()
+    	return aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa == bbb
+    end, 5)
+    pcall(
+    	function() return aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa == bbb end,
+    	5
+    )
+    foo(1, function()
+    	return aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa == bbb
+    end)
+    pcall(function() return x end, 5)
+    "###
+    );
+}
+
+#[test]
+fn test_collapse_simple_statement_always_function_argument_hug() {
+    let config = Config {
+        collapse_simple_statement: CollapseSimpleStatement::Always,
+        ..Config::default()
+    };
+
+    insta::assert_snapshot!(
+        format_code(COLLAPSE_FUNCTION_ARGUMENT_INPUT, config, None, OutputVerification::None).unwrap(),
+        @r###"
+    pcall(
+    	function() return aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa == bbb end,
+    	5
+    )
+    pcall(
+    	function() return aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa == bbb end,
+    	5
+    )
+    foo(
+    	1,
+    	function() return aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa == bbb end
+    )
+    pcall(function() return x end, 5)
+    "###
+    );
+}
+
 #[test]
 fn test_preserve_block_newline_gaps() {
     insta::glob!("inputs-preserve-block-newline-gaps/*.lua", |path| {
@@ -421,6 +483,41 @@ local Workspace = game:GetService("Workspace")
 const SplitZ = require("SplitZ")
 local value = 1
 const SplitA = require("SplitA")
+"#
+    );
+}
+
+#[test]
+#[cfg(feature = "luau")]
+fn test_sort_requires_luau_rebound_require() {
+    let input = r#"local Beta = require("Beta")
+local utils = require("utils")
+local Alpha = require("Alpha")
+const require = require(script.Loader) :: any
+local Zebra = require("Zebra")
+const Apple = require("Apple")
+"#;
+
+    let output = format_code(
+        input,
+        Config {
+            syntax: LuaVersion::Luau,
+            sort_requires: SortRequiresConfig { enabled: true },
+            ..Config::default()
+        },
+        None,
+        OutputVerification::None,
+    )
+    .unwrap();
+
+    assert_eq!(
+        output,
+        r#"local Alpha = require("Alpha")
+local Beta = require("Beta")
+local utils = require("utils")
+const require = require(script.Loader) :: any
+const Apple = require("Apple")
+local Zebra = require("Zebra")
 "#
     );
 }

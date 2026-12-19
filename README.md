@@ -60,7 +60,7 @@ Add the following to your `.pre-commit-config.yaml` file:
 
 ```yaml
 - repo: https://github.com/JohnnyMorganz/StyLua
-  rev: v2.6.0
+  rev: v2.7.0
   hooks:
     - id: stylua # or stylua-system / stylua-github
 ```
@@ -84,7 +84,7 @@ StyLua is available on the [Docker Hub](https://hub.docker.com/r/johnnymorganz/s
 If you are using Docker, the easiest way to install StyLua is:
 
 ```dockerfile
-COPY --from=JohnnyMorganz/StyLua:2.6.0 /stylua /usr/bin/stylua
+COPY --from=johnnymorganz/stylua:2.7.0 /stylua /usr/bin/stylua
 ```
 
 ### Homebrew
@@ -110,7 +110,7 @@ uv tool install git+https://github.com/johnnymorganz/stylua
 - [Aftman](https://github.com/LPGhatguy/aftman)
 
 ```sh
-aftman add johnnymorganz/stylua@2.6.0
+aftman add johnnymorganz/stylua@2.7.0
 ```
 
 - A community maintained package repository. Please note, these packages are maintained by third-parties and we do not control their packaging manifests.
@@ -164,6 +164,15 @@ vendor/
 
 running `stylua .` will ignore the `vendor/` directory.
 
+When passing an explicit file path (including `--stdin-filepath`) with
+`--respect-ignores`, use an absolute path and add `--search-parent-directories`
+to find a `.styluaignore` above the working directory. For example, from a
+project subdirectory:
+
+```sh
+stylua --respect-ignores --search-parent-directories "$PWD/foo.lua"
+```
+
 ### Filtering when using stdin
 
 If you are formatting stdin by specifying `-` as the filename (usually as part of an editor integration)
@@ -198,7 +207,7 @@ Note that this may produce false positives and negatives - we recommend manual v
 ### Ignoring parts of a file
 
 To skip formatting a particular part of a file, you can add `-- stylua: ignore` before it.
-This is useful if there is a particular style you want to preseve for readability, e.g.:
+This is useful if there is a particular style you want to preserve for readability, e.g.:
 
 ```lua
 -- stylua: ignore
@@ -240,6 +249,9 @@ and then requires are sorted only within that block. Blocks of requires do not m
 StyLua only considers requires of the form `local NAME = require(EXPR)`, or `const NAME = require(EXPR)` in Luau,
 and sorts lexicographically based on `NAME`.
 (StyLua can also sort Roblox services of the form `local NAME = game:GetService(EXPR)`, or `const NAME = game:GetService(EXPR)` in Luau)
+
+A require which rebinds `require` itself, such as `local require = require(EXPR)`, is never moved.
+It splits the block, so the requires after it, which call the new `require`, stay below it.
 
 Requires sorting is off by default. To enable it, add the following to your `stylua.toml`:
 
