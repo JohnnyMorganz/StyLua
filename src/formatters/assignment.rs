@@ -121,6 +121,15 @@ pub fn hang_equal_token(
 }
 
 fn is_complex_function_call(function_call: &FunctionCall) -> bool {
+    // Formatting removes redundant parentheses around tables. Count them consistently
+    // before and after formatting so the assignment hangs at the same place.
+    fn is_table_argument(mut argument: &Expression) -> bool {
+        while let Expression::Parentheses { expression, .. } = argument {
+            argument = expression;
+        }
+        matches!(argument, Expression::TableConstructor(_))
+    }
+
     let test_function_args = |function_args: &FunctionArgs| match function_args {
         FunctionArgs::Parentheses { arguments, .. } => {
             let mut complexity_count = 0;
@@ -128,7 +137,7 @@ fn is_complex_function_call(function_call: &FunctionCall) -> bool {
             for argument in arguments {
                 match argument {
                     Expression::Function(_) => return true,
-                    Expression::TableConstructor(_) => complexity_count += 1,
+                    _ if is_table_argument(argument) => complexity_count += 1,
                     // TODO: should we handle embedded expr in Expression::TypeAssertion { expression } here?
                     _ => (),
                 }
