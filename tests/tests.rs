@@ -54,6 +54,21 @@ fn test_function_call_hugs_long_table_on_first_pass() {
 }
 
 #[test]
+fn test_assignment_with_parenthesized_table_argument_is_stable() {
+    let config = Config {
+        column_width: 24,
+        ..Config::default()
+    };
+    let format = |input| format_code(input, config, None, OutputVerification::Full).unwrap();
+    let first = format("local x = f({a,b,c}, ({foo=12,bar=34,baz=56}))");
+    assert_eq!(
+        first,
+        format("local x = f({a,b,c}, {foo=12,bar=34,baz=56})")
+    );
+    assert_eq!(first, format(&first));
+}
+
+#[test]
 fn test_multiline_function_call_expands_wide_table_on_first_pass() {
     let config = Config {
         column_width: 46,
