@@ -396,19 +396,84 @@ pub fn format_assignment(ctx: &Context, assignment: &Assignment, shape: Shape) -
     )
 }
 
+/// Whether the names of a local assignment need to move onto the next line, because a single-line
+/// comment follows the `local` keyword or comments come before the first name. Kept on the same
+/// line, a single-line comment would comment out the rest of the statement.
+/// https://github.com/JohnnyMorganz/StyLua/issues/169
+fn local_names_need_hang(assignment: &LocalAssignment) -> bool {
+    assignment
+        .local_token()
+        .has_trailing_comments(CommentSearch::Single)
+        || assignment
+            .names()
+            .iter()
+            .next()
+            .is_some_and(|name| name.has_leading_comments(CommentSearch::All))
+}
+
+/// Formats the `local` keyword of a local assignment. When the names are hung onto the next
+/// line, the keyword is written without its trailing space.
+fn format_local_keyword(
+    ctx: &Context,
+    assignment: &LocalAssignment,
+    hang: bool,
+    shape: Shape,
+) -> TokenReference {
+    if hang {
+        fmt_symbol!(ctx, assignment.local_token(), "local", shape)
+    } else {
+        fmt_symbol!(ctx, assignment.local_token(), "local ", shape)
+    }
+}
+
+/// Fixes up the leading trivia of the first name after `local`. When hanging, the first name (and
+/// any comments before it) moves onto a new line, indented one level further. Otherwise, any
+/// newlines kept between `local` and the first name are removed.
+fn format_first_local_name(
+    ctx: &Context,
+    names: Punctuated<TokenReference>,
+    hang: bool,
+    shape: Shape,
+) -> Punctuated<TokenReference> {
+    let mut pairs = names.into_pairs();
+    let mut formatted = Punctuated::new();
+
+    if let Some(first) = pairs.next() {
+        formatted.push(first.map(|name| {
+            if hang {
+                prepend_newline_indent(ctx, &name, shape.reset().increment_additional_indent())
+            } else {
+                name.update_leading_trivia(FormatTriviaType::Replace(Vec::new()))
+            }
+        }));
+    }
+
+    for pair in pairs {
+        formatted.push(pair);
+    }
+
+    formatted
+}
+
 fn format_local_no_assignment(
     ctx: &Context,
     assignment: &LocalAssignment,
     shape: Shape,
 ) -> LocalAssignment {
-    let local_token = fmt_symbol!(ctx, assignment.local_token(), "local ", shape);
+    let hang = local_names_need_hang(assignment);
+    let local_token = format_local_keyword(ctx, assignment, hang, shape);
     let shape = shape + 6; // 6 = "local "
-    let name_list = try_format_punctuated(
+    let name_list = format_first_local_name(
         ctx,
-        assignment.names(),
+        try_format_punctuated(
+            ctx,
+            assignment.names(),
+            shape,
+            format_token_reference,
+            Some(1),
+        ),
+        hang,
         shape,
-        format_token_reference,
-        Some(1),
     );
 
     #[cfg(feature = "lua54")]
@@ -451,14 +516,20 @@ pub fn format_local_assignment_no_trivia(
             || trivia_util::punctuated_inline_comments(assignment.expressions(), true);
 
         // Firstly attempt to format the assignment onto a single line, using an infinite column width shape
-        let local_token = fmt_symbol!(ctx, assignment.local_token(), "local ", shape);
+        let hang = local_names_need_hang(assignment);
+        let local_token = format_local_keyword(ctx, assignment, hang, shape);
 
-        let mut name_list = try_format_punctuated(
+        let mut name_list = format_first_local_name(
             ctx,
-            assignment.names(),
-            shape.with_infinite_width(),
-            format_token_reference,
-            Some(1),
+            try_format_punctuated(
+                ctx,
+                assignment.names(),
+                shape.with_infinite_width(),
+                format_token_reference,
+                Some(1),
+            ),
+            hang,
+            shape,
         );
         let mut equal_token = fmt_symbol!(ctx, assignment.equal_token().unwrap(), " = ", shape);
 
@@ -535,12 +606,17 @@ pub fn format_local_assignment_no_trivia(
 
         if contains_comments || singleline_shape.over_budget() {
             // We won't attempt anything else with the name_list. Format it normally
-            name_list = try_format_punctuated(
+            name_list = format_first_local_name(
                 ctx,
-                assignment.names(),
+                try_format_punctuated(
+                    ctx,
+                    assignment.names(),
+                    shape,
+                    format_token_reference,
+                    Some(1),
+                ),
+                hang,
                 shape,
-                format_token_reference,
-                Some(1),
             );
             let shape = shape
                 + (strip_leading_trivia(&name_list).to_string().len() + 6 + 3 + type_specifier_len);
