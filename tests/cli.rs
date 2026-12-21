@@ -566,3 +566,109 @@ fn test_editorconfig_merges_across_three_directory_levels() {
 
     cwd.close().unwrap();
 }
+
+#[test]
+#[cfg(feature = "editorconfig")]
+fn test_config_path_accepts_editorconfig() {
+    let cwd = construct_tree!({
+        "stylua.toml": "quote_style = 'AutoPreferDouble'",
+        "build/.editorconfig": "[*.lua]\nindent_style = space\nindent_size = 2\nquote_type = single\n",
+        "foo.lua": "local foo = {\n\ta = 1,\n}\n\nlocal bar = \"\"\n",
+    });
+
+    let mut cmd = create_stylua();
+    cmd.current_dir(cwd.path())
+        .args(["--config-path", "build/.editorconfig", "foo.lua"])
+        .assert()
+        .success();
+
+    cwd.child("foo.lua")
+        .assert("local foo = {\n  a = 1,\n}\n\nlocal bar = ''\n");
+
+    cwd.close().unwrap();
+}
+
+#[test]
+#[cfg(feature = "editorconfig")]
+fn test_config_path_editorconfig_sections_match_each_file() {
+    let cwd = construct_tree!({
+        ".editorconfig": "[*.lua]\nindent_style = space\nindent_size = 2\n\n[special/*.lua]\nindent_size = 4\n",
+        "foo.lua": "local foo = {\n\ta = 1,\n}\n",
+        "special/bar.lua": "local bar = {\n\ta = 1,\n}\n",
+    });
+
+    let mut cmd = create_stylua();
+    cmd.current_dir(cwd.path())
+        .args([
+            "--config-path",
+            ".editorconfig",
+            "foo.lua",
+            "special/bar.lua",
+        ])
+        .assert()
+        .success();
+
+    cwd.child("foo.lua").assert("local foo = {\n  a = 1,\n}\n");
+    cwd.child("special/bar.lua")
+        .assert("local bar = {\n    a = 1,\n}\n");
+
+    cwd.close().unwrap();
+}
+
+#[test]
+#[cfg(feature = "editorconfig")]
+fn test_config_path_editorconfig_for_stdin() {
+    let cwd = construct_tree!({
+        "build/.editorconfig": "[*.lua]\nquote_type = single\n",
+    });
+
+    let mut cmd = create_stylua();
+    cmd.current_dir(cwd.path())
+        .args(["--config-path", "build/.editorconfig", "-"])
+        .write_stdin("local x = \"hello\"")
+        .assert()
+        .success()
+        .stdout("local x = 'hello'\n");
+
+    cwd.close().unwrap();
+}
+
+#[test]
+#[cfg(feature = "editorconfig")]
+fn test_config_path_editorconfig_uses_cli_overrides() {
+    let cwd = construct_tree!({
+        "build/.editorconfig": "[*.lua]\nquote_type = single\n",
+    });
+
+    let mut cmd = create_stylua();
+    cmd.current_dir(cwd.path())
+        .args([
+            "--config-path",
+            "build/.editorconfig",
+            "--quote-style",
+            "AutoPreferDouble",
+            "-",
+        ])
+        .write_stdin("local x = 'hello'")
+        .assert()
+        .success()
+        .stdout("local x = \"hello\"\n");
+
+    cwd.close().unwrap();
+}
+
+#[test]
+#[cfg(feature = "editorconfig")]
+fn test_config_path_missing_editorconfig_fails() {
+    let cwd = construct_tree!({
+        "foo.lua": "local x = 1\n",
+    });
+
+    let mut cmd = create_stylua();
+    cmd.current_dir(cwd.path())
+        .args(["--config-path", "missing/.editorconfig", "foo.lua"])
+        .assert()
+        .failure();
+
+    cwd.close().unwrap();
+}

@@ -3,7 +3,7 @@ use crate::{
     LuaVersion, QuoteStyle, SortRequiresConfig, SpaceAfterFunctionNames,
 };
 use ec4rs::{
-    properties_of,
+    properties_from_config_of, properties_of,
     property::{EndOfLine, IndentSize, IndentStyle, MaxLineLen, TabWidth, UnknownValueError},
     rawvalue::RawValue,
     Error, Properties, PropertyKey, PropertyValue,
@@ -210,8 +210,25 @@ fn load(mut config: Config, properties: &Properties) -> Config {
 
 // Read the EditorConfig files that would apply to a file at the given path
 pub fn parse(config: Config, path: &Path) -> Result<Config, Error> {
-    let properties = properties_of(path)?;
+    from_properties(config, path, properties_of(path)?)
+}
 
+/// Like [`parse`], but reads only the given EditorConfig file instead of searching for
+/// `.editorconfig` files next to `path`. Its sections still match `path` relative to the
+/// EditorConfig file's own directory.
+pub fn parse_with_config_file(
+    config: Config,
+    path: &Path,
+    config_file: &Path,
+) -> Result<Config, Error> {
+    from_properties(
+        config,
+        path,
+        properties_from_config_of(path, Some(config_file))?,
+    )
+}
+
+fn from_properties(config: Config, path: &Path, properties: Properties) -> Result<Config, Error> {
     if properties.iter().count() == 0 {
         return Ok(config);
     }
