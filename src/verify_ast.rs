@@ -166,13 +166,14 @@ impl VisitorMut for AstVerifier {
     fn visit_string_literal(&mut self, token: Token) -> Token {
         // We change the string quotes of our program.
         // Convert all string literals to brackets quotes, and remove any escapes.
+        // We also convert line endings inside of multiline strings. Lua reads both `\r\n` and `\n` as `\n`.
         let token_type = match token.token_type() {
             TokenType::StringLiteral {
                 literal,
                 multi_line_depth,
                 ..
             } => TokenType::StringLiteral {
-                literal: literal.to_owned().replace('\\', "").into(),
+                literal: literal.replace('\\', "").replace("\r\n", "\n").into(),
                 multi_line_depth: multi_line_depth.to_owned(),
                 quote_type: StringLiteralQuoteType::Brackets,
             },
@@ -259,6 +260,25 @@ mod tests {
 
         let mut ast_verifier = AstVerifier::new();
         assert!(ast_verifier.compare(input_ast, output_ast));
+    }
+
+    #[test]
+    fn test_equivalent_multiline_string_line_endings() {
+        // Should not flag converted line endings as incorrect
+        let input_ast = full_moon::parse("local x = [[a\r\nb]]").unwrap();
+        let output_ast = full_moon::parse("local x = [[a\nb]]").unwrap();
+
+        let mut ast_verifier = AstVerifier::new();
+        assert!(ast_verifier.compare(input_ast, output_ast));
+    }
+
+    #[test]
+    fn test_different_multiline_strings() {
+        let input_ast = full_moon::parse("local x = [[a\r\nb]]").unwrap();
+        let output_ast = full_moon::parse("local x = [[a\n\nb]]").unwrap();
+
+        let mut ast_verifier = AstVerifier::new();
+        assert!(!ast_verifier.compare(input_ast, output_ast));
     }
 
     #[test]
