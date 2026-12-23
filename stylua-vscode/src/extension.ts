@@ -251,7 +251,8 @@ export async function activate(context: vscode.ExtensionContext) {
             document.uri.scheme === "file" ? document.uri.fsPath : undefined,
             cwd,
             byteOffset(document, range.start),
-            byteOffset(document, range.end)
+            byteOffset(document, range.end),
+            styluaBinaryPath.version
           );
           // Replace the whole document with our new formatted version
           const lastLineNumber = document.lineCount - 1;
