@@ -1,0 +1,19 @@
+---
+source: tests/tests.rs
+expression: "format_code(&contents, Config\n{ sort_requires: SortRequiresConfig { enabled: true }, ..Config::default() },\nNone, OutputVerification::None).unwrap()"
+input_file: tests/inputs-sort-requires/require-dependencies.lua
+---
+local Beta = require("Beta")
+local Paths = require(script.Parent.Paths)
+local Alpha = require(Paths.Alpha)
+local Zed = require(script.Zed)
+
+local Vendor = require(script.Vendor)
+local Net = require(Vendor.Net)
+local Client = require(Net.Client)
+
+local Delta = require(Charlie.Delta)
+local Charlie = require("Charlie")
+
+local Echo = require(script.Yankee)
+local Yankee = require(script.Echo)

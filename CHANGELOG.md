@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed sort requires moving a require above another require in its block that it uses, such as `local Alpha = require(Paths.Alpha)` above `local Paths = require(...)` ([#993](https://github.com/JohnnyMorganz/StyLua/issues/993))
+
 ## [2.7.0] - 2026-12-13
 
 ### Added

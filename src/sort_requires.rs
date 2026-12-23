@@ -18,11 +18,19 @@
 //!   the requires after it call the new local, so it stays in place and splits the block,
 //!   keeping those requires below it.
 //! - Blocks remain in-place in the file.
+//! - Two requires in a block keep their original order if one of them uses the name the other
+//!   declares (e.g. `local Paths = require(...)` followed by `local Alpha = require(Paths.Alpha)`),
+//!   or if both declare the same name.
+
+use std::{
+    cmp::Reverse,
+    collections::{BinaryHeap, HashMap, HashSet},
+};
 
 use full_moon::{
     ast::{punctuated::Punctuated, Ast, Block, Call, Expression, Prefix, Stmt, Suffix},
     node::Node,
-    tokenizer::{TokenReference, TokenType},
+    tokenizer::{Symbol, TokenReference, TokenType},
 };
 
 use crate::{
@@ -116,6 +124,80 @@ enum GroupKind {
 enum BlockPartition {
     RequiresGroup(GroupKind, Vec<(String, StmtSemicolon)>),
     Other(Vec<StmtSemicolon>),
+}
+
+/// The names used by the expression of a sortable assignment. Field and method names
+/// (the `bar` in `foo.bar` and `foo:bar()`) are not uses of a variable, so they are skipped.
+fn get_referenced_names(stmt: &StmtSemicolon) -> HashSet<String> {
+    let expressions = match &stmt.0 {
+        Stmt::LocalAssignment(node) => node.expressions(),
+        #[cfg(feature = "luau")]
+        Stmt::ConstAssignment(node) => node.expressions(),
+        _ => unreachable!("only assignments are sortable"),
+    };
+
+    let mut names = HashSet::new();
+    let mut after_index = false;
+    for token in expressions.tokens() {
+        if token.token_type().is_trivia() {
+            continue;
+        }
+        if !after_index {
+            names.extend(extract_identifier_from_token(token));
+        }
+        after_index = matches!(
+            token.token_type(),
+            TokenType::Symbol {
+                symbol: Symbol::Dot | Symbol::Colon
+            }
+        );
+    }
+    names
+}
+
+/// Sorts a block of requires by name, without moving a line past another line that declares
+/// or uses its name.
+fn sort_block(list: Vec<(String, StmtSemicolon)>) -> Vec<(String, StmtSemicolon)> {
+    let mut declarations: HashMap<&str, Vec<usize>> = HashMap::new();
+    for (index, (name, _)) in list.iter().enumerate() {
+        declarations.entry(name).or_default().push(index);
+    }
+
+    // `later_lines[i]` must stay below line `i`, and `lines_above[i]` counts the lines which
+    // still have to be placed before line `i` can be
+    let mut later_lines = vec![Vec::new(); list.len()];
+    let mut lines_above = vec![0; list.len()];
+    for (index, (name, stmt)) in list.iter().enumerate() {
+        let mut names = get_referenced_names(stmt);
+        names.insert(name.clone());
+
+        for name in names {
+            for &other in declarations.get(name.as_str()).into_iter().flatten() {
+                if other != index {
+                    later_lines[index.min(other)].push(index.max(other));
+                    lines_above[index.max(other)] += 1;
+                }
+            }
+        }
+    }
+
+    // Repeatedly take the alphabetically first line that is free to be placed
+    let mut available: BinaryHeap<_> = (0..list.len())
+        .filter(|&index| lines_above[index] == 0)
+        .map(|index| Reverse((&list[index].0, index)))
+        .collect();
+    let mut order = Vec::with_capacity(list.len());
+    while let Some(Reverse((_, index))) = available.pop() {
+        order.push(index);
+        for &later in &later_lines[index] {
+            lines_above[later] -= 1;
+            if lines_above[later] == 0 {
+                available.push(Reverse((&list[later].0, later)));
+            }
+        }
+    }
+
+    order.into_iter().map(|index| list[index].clone()).collect()
 }
 
 fn partition_nodes_into_groups(block: &Block) -> Vec<BlockPartition> {
@@ -227,7 +309,7 @@ pub(crate) fn sort_requires(ctx: &Context, input_ast: Ast) -> Ast {
                 };
 
                 // Sort our list of requires
-                list.sort_by_key(|key| key.0.clone());
+                let mut list = sort_block(list);
 
                 // Mutate the first element with our leading trivia
                 match list.first_mut() {
