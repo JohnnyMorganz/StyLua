@@ -5,8 +5,9 @@ use crate::{
         expression::{format_expression, hang_expression, is_brackets_string},
         functions::should_collapse_function_body,
         general::{
-            format_contained_span, format_end_token, format_token, format_token_reference,
-            trivia_to_vec, EndTokenType, FormatTokenType,
+            contained_span_has_singleline_comments, format_contained_span,
+            format_contained_span_multiline, format_end_token, format_token,
+            format_token_reference, trivia_to_vec, EndTokenType, FormatTokenType,
         },
         trivia::{strip_trivia, FormatTriviaType, UpdateLeadingTrivia, UpdateTrailingTrivia},
         trivia_util::{self, CommentSearch, GetTrailingTrivia, HasInlineComments},
@@ -166,19 +167,25 @@ fn format_field(
             value,
         } => {
             trailing_trivia = value.trailing_comments_search(CommentSearch::Single);
-            let brackets = format_contained_span(ctx, brackets, shape);
-
             let space_brackets = is_brackets_string(key);
-            let key = if space_brackets {
-                format_expression(ctx, key, shape + 2) // 2 = "[ "
-                    .update_leading_trivia(FormatTriviaType::Append(vec![Token::new(
-                        TokenType::spaces(1),
-                    )]))
-                    .update_trailing_trivia(FormatTriviaType::Append(vec![Token::new(
-                        TokenType::spaces(1),
-                    )]))
+            let (brackets, key) = if contained_span_has_singleline_comments(brackets, &**key) {
+                format_contained_span_multiline(ctx, brackets, &**key, format_expression, shape)
+            } else if space_brackets {
+                (
+                    format_contained_span(ctx, brackets, shape),
+                    format_expression(ctx, key, shape + 2) // 2 = "[ "
+                        .update_leading_trivia(FormatTriviaType::Append(vec![Token::new(
+                            TokenType::spaces(1),
+                        )]))
+                        .update_trailing_trivia(FormatTriviaType::Append(vec![Token::new(
+                            TokenType::spaces(1),
+                        )])),
+                )
             } else {
-                format_expression(ctx, key, shape + 1) // 1 = "["
+                (
+                    format_contained_span(ctx, brackets, shape),
+                    format_expression(ctx, key, shape + 1), // 1 = "["
+                )
             };
 
             // Get the new leading comments to add before the key, and the equal token

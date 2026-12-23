@@ -8,7 +8,8 @@ use crate::{
         expression::format_expression,
         functions::format_function_body,
         general::{
-            format_contained_punctuated_multiline, format_contained_span, format_punctuated,
+            contained_span_has_singleline_comments, format_contained_punctuated_multiline,
+            format_contained_span, format_contained_span_multiline, format_punctuated,
             format_symbol, format_token_reference,
         },
         table::{create_table_braces, format_multiline_table, format_singleline_table, TableType},
@@ -1052,16 +1053,26 @@ pub fn format_type_field_key(
         TypeFieldKey::Name(token) => TypeFieldKey::Name(
             format_token_reference(ctx, token, shape).update_leading_trivia(leading_trivia),
         ),
-        TypeFieldKey::IndexSignature { brackets, inner } => TypeFieldKey::IndexSignature {
-            brackets: format_contained_span(ctx, brackets, shape)
-                .update_leading_trivia(leading_trivia),
-            inner: Box::new(format_type_info_internal(
-                ctx,
-                inner,
-                TypeInfoContext::new().mark_within_table_indexer(),
-                shape + 1,
-            )), // 1 = "["
-        },
+        TypeFieldKey::IndexSignature { brackets, inner } => {
+            let format_inner = |ctx: &Context, inner: &TypeInfo, shape| {
+                let context = TypeInfoContext::new().mark_within_table_indexer();
+                format_type_info_internal(ctx, inner, context, shape)
+            };
+
+            let (brackets, inner) = if contained_span_has_singleline_comments(brackets, &**inner) {
+                format_contained_span_multiline(ctx, brackets, &**inner, format_inner, shape)
+            } else {
+                (
+                    format_contained_span(ctx, brackets, shape),
+                    format_inner(ctx, inner, shape + 1), // 1 = "["
+                )
+            };
+
+            TypeFieldKey::IndexSignature {
+                brackets: brackets.update_leading_trivia(leading_trivia),
+                inner: Box::new(inner),
+            }
+        }
         other => panic!("unknown node {:?}", other),
     }
 }
@@ -1573,14 +1584,28 @@ pub fn format_type_instantiation(
     shape: Shape,
 ) -> TypeInstantiation {
     let outer_arrows = format_contained_span(ctx, type_instantiation.outer_arrows(), shape);
-    let inner_arrows = format_contained_span(ctx, type_instantiation.inner_arrows(), shape);
-    let context = TypeInfoContext::new().mark_within_generic();
-    let types = format_punctuated(
-        ctx,
+    let (inner_arrows, types) = if contained_span_has_singleline_comments(
+        type_instantiation.inner_arrows(),
         type_instantiation.types(),
-        shape,
-        |ctx, type_info, shape| format_type_info_internal(ctx, type_info, context, shape),
-    );
+    ) {
+        format_type_info_generics(
+            ctx,
+            type_instantiation.inner_arrows(),
+            type_instantiation.types(),
+            shape,
+        )
+    } else {
+        let context = TypeInfoContext::new().mark_within_generic();
+        (
+            format_contained_span(ctx, type_instantiation.inner_arrows(), shape),
+            format_punctuated(
+                ctx,
+                type_instantiation.types(),
+                shape,
+                |ctx, type_info, shape| format_type_info_internal(ctx, type_info, context, shape),
+            ),
+        )
+    };
 
     type_instantiation
         .to_owned()

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a single-line comment next to the brackets of a table key (`[key -- comment`), the parentheses of a call or index prefix (`(foo or bar -- comment`), a Luau type indexer, or a Luau type instantiation commenting out the code that followed it
+
 ## [2.7.0] - 2026-12-13
 
 ### Added
