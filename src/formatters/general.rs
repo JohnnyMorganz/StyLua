@@ -620,6 +620,50 @@ pub fn format_contained_span(
     )
 }
 
+/// Whether there is a single-line comment next to the start or end token of a contained span.
+/// If so, the contents must be on their own line, otherwise the code after the comment is commented out.
+pub fn contained_span_has_singleline_comments<T: GetLeadingTrivia + GetTrailingTrivia>(
+    contained_span: &ContainedSpan,
+    contents: &T,
+) -> bool {
+    let (start_token, end_token) = contained_span.tokens();
+
+    start_token.has_trailing_comments(CommentSearch::Single)
+        || contents.has_leading_comments(CommentSearch::Single)
+        || contents.has_trailing_comments(CommentSearch::Single)
+        || end_token.has_leading_comments(CommentSearch::Single)
+}
+
+/// Formats a contained span and its contents, with the contents on their own indented line
+pub fn format_contained_span_multiline<T: UpdateLeadingTrivia + UpdateTrailingTrivia>(
+    ctx: &Context,
+    contained_span: &ContainedSpan,
+    contents: &T,
+    contents_formatter: impl Fn(&Context, &T, Shape) -> T,
+    shape: Shape,
+) -> (ContainedSpan, T) {
+    let (start_token, end_token) = contained_span.tokens();
+    let indent_shape = shape.reset().increment_additional_indent();
+
+    let contained_span = ContainedSpan::new(
+        format_token_reference(ctx, start_token, shape)
+            .update_trailing_trivia(FormatTriviaType::Append(vec![create_newline_trivia(ctx)])),
+        format_end_token(ctx, end_token, EndTokenType::IndentComments, shape)
+            .update_leading_trivia(FormatTriviaType::Append(vec![create_indent_trivia(
+                ctx, shape,
+            )])),
+    );
+
+    let contents = contents_formatter(ctx, contents, indent_shape)
+        .update_leading_trivia(FormatTriviaType::Append(vec![create_indent_trivia(
+            ctx,
+            indent_shape,
+        )]))
+        .update_trailing_trivia(FormatTriviaType::Append(vec![create_newline_trivia(ctx)]));
+
+    (contained_span, contents)
+}
+
 /// Formats a special TokenReference which is a symbol
 /// Used to preserve the comments around the symbol
 pub fn format_symbol(

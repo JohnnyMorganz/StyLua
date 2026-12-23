@@ -29,7 +29,10 @@ use crate::{
         functions::{
             format_anonymous_function, format_call, format_function_call, FunctionCallNextNode,
         },
-        general::{format_contained_span, format_end_token, format_token_reference, EndTokenType},
+        general::{
+            contained_span_has_singleline_comments, format_contained_span,
+            format_contained_span_multiline, format_token_reference,
+        },
         table::format_table_constructor,
         trivia::{
             strip_leading_trivia, strip_trivia, FormatTriviaType, UpdateLeadingTrivia,
@@ -264,6 +267,19 @@ fn format_expression_internal(
                 format_expression(ctx, expression, shape)
                     .update_leading_trivia(FormatTriviaType::Append(leading_comments))
                     .update_trailing_trivia(FormatTriviaType::Append(trailing_comments))
+            } else if contained_span_has_singleline_comments(contained, &**expression) {
+                let (contained, expression) = format_contained_span_multiline(
+                    ctx,
+                    contained,
+                    &**expression,
+                    format_expression,
+                    shape,
+                );
+
+                Expression::Parentheses {
+                    contained,
+                    expression: Box::new(expression),
+                }
             } else {
                 Expression::Parentheses {
                     contained: format_contained_span(ctx, contained, shape),
@@ -391,28 +407,13 @@ pub fn format_index(ctx: &Context, index: &Index, shape: Shape) -> Index {
                 || contains_comments(expression)
                 || brackets.tokens().1.has_leading_comments(CommentSearch::All)
             {
-                let (start_bracket, end_bracket) = brackets.tokens();
-
-                let indent_shape = shape.reset().increment_additional_indent();
-
-                // Format the brackets multiline
-                let brackets = ContainedSpan::new(
-                    fmt_symbol!(ctx, start_bracket, "[", shape).update_trailing_trivia(
-                        FormatTriviaType::Append(vec![
-                            create_newline_trivia(ctx),
-                            create_indent_trivia(ctx, indent_shape),
-                        ]),
-                    ),
-                    format_end_token(ctx, end_bracket, EndTokenType::IndentComments, shape)
-                        .update_leading_trivia(FormatTriviaType::Append(vec![
-                            create_indent_trivia(ctx, shape),
-                        ])),
+                let (brackets, expression) = format_contained_span_multiline(
+                    ctx,
+                    brackets,
+                    &**expression,
+                    format_expression,
+                    shape,
                 );
-
-                let expression = format_expression(ctx, expression, indent_shape)
-                    .update_trailing_trivia(FormatTriviaType::Append(vec![create_newline_trivia(
-                        ctx,
-                    )]));
 
                 Index::Brackets {
                     brackets,
