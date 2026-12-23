@@ -577,3 +577,28 @@ fn test_crlf_comments_in_block_statements() {
 fn test_crlf_comments_in_luau_types() {
     assert_crlf_normalised("type Foo<T> = -- a\n\tT\ntype Bar = A -- b\n\t-- c\n\t| B\n");
 }
+
+#[test]
+#[cfg(feature = "luau")]
+fn test_sort_requires_luau_dependencies() {
+    let input = r#"local Types = require("Types")
+local Config = require("Config") :: Types.Config
+
+local Root = require("Root")
+local Module = require(`{Root}/Module`)
+"#;
+
+    let output = format_code(
+        input,
+        Config {
+            syntax: LuaVersion::Luau,
+            sort_requires: SortRequiresConfig { enabled: true },
+            ..Config::default()
+        },
+        None,
+        OutputVerification::None,
+    )
+    .unwrap();
+
+    assert_eq!(output, input);
+}
