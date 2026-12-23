@@ -1,6 +1,6 @@
 import * as assert from "assert";
 import * as vscode from "vscode";
-import { formatCode } from "../../stylua";
+import { formatCode, supportsRespectIgnores } from "../../stylua";
 
 suite("formatCode", () => {
   let outputChannel: vscode.LogOutputChannel;
@@ -13,6 +13,14 @@ suite("formatCode", () => {
 
   teardown(() => {
     outputChannel.dispose();
+  });
+
+  // Regression test for https://github.com/JohnnyMorganz/StyLua/issues/944
+  test("only passes --respect-ignores to versions which support it", () => {
+    assert.strictEqual(supportsRespectIgnores("0.18.2"), false);
+    assert.strictEqual(supportsRespectIgnores("0.19.0"), true);
+    assert.strictEqual(supportsRespectIgnores("2.7.0"), true);
+    assert.strictEqual(supportsRespectIgnores(undefined), true);
   });
 
   // Regression test for https://github.com/JohnnyMorganz/StyLua/issues/1001

@@ -11,6 +11,10 @@ To view the changelog of the StyLua binary, see [here](https://github.com/Johnny
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed formatting not working with StyLua versions older than 0.19.0, which do not support `--respect-ignores` ([#944](https://github.com/JohnnyMorganz/StyLua/issues/944))
+
 ## [1.7.2] - 2026-05-16
 
 ### Fixed

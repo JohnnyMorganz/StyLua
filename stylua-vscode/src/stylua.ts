@@ -1,5 +1,15 @@
 import * as vscode from "vscode";
+import * as semver from "semver";
 import { spawn, exec } from "child_process";
+
+/**
+ * `--respect-ignores` was added in StyLua 0.19.0, and older versions refuse to run with it.
+ * If the version could not be determined, we assume a recent one.
+ */
+export function supportsRespectIgnores(version?: string): boolean {
+  const parsed = semver.coerce(version);
+  return parsed === null || semver.gte(parsed, "0.19.0");
+}
 
 export function formatCode(
   outputChannel: vscode.LogOutputChannel,
@@ -8,10 +18,15 @@ export function formatCode(
   filePath?: string,
   cwd?: string,
   startPos?: number,
-  endPos?: number
+  endPos?: number,
+  version?: string
 ): Promise<string> {
   return new Promise((resolve, reject) => {
-    const args = ["--respect-ignores"];
+    const args = [];
+
+    if (supportsRespectIgnores(version)) {
+      args.push("--respect-ignores");
+    }
 
     if (filePath) {
       args.push("--stdin-filepath");
