@@ -101,14 +101,25 @@ jobs:
   release_cargo:
     name: Publish to cargo
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
+      # Trusted publishing: exchanges the workflow's OIDC token for a short-lived crates.io token
+      # Requires a trusted publisher configured on crates.io for this repository + release.yml
+      - name: Authenticate with crates.io
+        id: auth
+        uses: rust-lang/crates-io-auth-action@v1
+
       - name: Publish to cargo
-        run: cargo publish --verbose --locked --token ${{ secrets.CARGO_TOKEN }}
+        run: cargo publish --verbose --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 
   release_npm_wasm:
     name: Publish wasm to npm
