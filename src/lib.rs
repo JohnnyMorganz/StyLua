@@ -412,19 +412,20 @@ pub fn format_ast(
     range: Option<Range>,
     verify_output: OutputVerification,
 ) -> Result<Ast, Error> {
-    // Clone the input AST only if we are verifying, to later use for checking
-    let input_ast_for_verification = if let OutputVerification::Full = verify_output {
-        Some(input_ast.to_owned())
-    } else {
-        None
-    };
-
     let ctx = Context::new(config, range);
 
     // Perform require sorting beforehand if necessary
     let input_ast = match config.sort_requires.enabled {
         true => sort_requires::sort_requires(&ctx, input_ast),
         false => input_ast,
+    };
+
+    // Clone the input AST only if we are verifying, to later use for checking.
+    // This happens after sorting requires, as moving statements intentionally changes the AST
+    let input_ast_for_verification = if let OutputVerification::Full = verify_output {
+        Some(input_ast.to_owned())
+    } else {
+        None
     };
 
     let code_formatter = formatters::CodeFormatter::new(ctx);
@@ -507,6 +508,19 @@ mod tests {
             OutputVerification::None,
         );
         assert!(matches!(output, Err(Error::ParseError(_))))
+    }
+
+    #[test]
+    fn test_ast_verification_with_sorted_requires() {
+        let code = "local b = require(\"b\")\nlocal a = require(\"a\")\n";
+        let config = Config {
+            sort_requires: SortRequiresConfig { enabled: true },
+            ..Config::default()
+        };
+        assert_eq!(
+            format_code(code, config, None, OutputVerification::Full).unwrap(),
+            "local a = require(\"a\")\nlocal b = require(\"b\")\n"
+        );
     }
 
     #[test]
