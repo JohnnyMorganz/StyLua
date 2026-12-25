@@ -1516,7 +1516,14 @@ fn format_hanging_expression_(
                     && binop_precedence_level(&new_rhs) >= binop.precedence())
                 || contains_comments(binop)
                 || lhs.has_trailing_comments(CommentSearch::All)
-                || (shape.take_last_line(&lhs) + format!("{binop}{rhs}").len()).over_budget()
+                || {
+                    // Measure the formatted expression: the input may contain redundant parentheses,
+                    // comments or whitespace, which should not affect the layout
+                    let formatted_rhs = format_expression(ctx, rhs, singleline_shape);
+                    singleline_shape
+                        .add_width(strip_trivia(&formatted_rhs).to_string().len())
+                        .over_budget()
+                }
             {
                 let hanging_shape = shape.reset() + strip_trivia(binop).to_string().len() + 1;
                 new_binop = hang_binop(ctx, binop.to_owned(), shape, rhs);
