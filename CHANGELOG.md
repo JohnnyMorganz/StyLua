@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed short expressions being hung because of a long trailing comment, and hanging depending on the whitespace and redundant parentheses in the input
+
 ## [2.7.0] - 2026-12-13
 
 ### Added
