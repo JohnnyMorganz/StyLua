@@ -42,7 +42,8 @@ fn remove_type_parentheses(type_info: TypeInfo) -> TypeInfo {
     match type_info {
         TypeInfo::Tuple { ref types, .. } => {
             if types.len() == 1 {
-                types.into_iter().next().unwrap().clone()
+                // Remove every level, as the formatter can collapse `((x))` into `x`
+                remove_type_parentheses(types.into_iter().next().unwrap().clone())
             } else {
                 type_info
             }
@@ -316,6 +317,28 @@ mod tests {
         assert!(ast_verifier.compare(input_ast, output_ast));
     }
 
+    #[test]
+    #[cfg(feature = "luau")]
+    fn test_equivalent_removed_nested_type_parentheses() {
+        let input_ast =
+            full_moon::parse("type A = ((string | number)) & ((<T>(x: T) -> T))").unwrap();
+        let output_ast = full_moon::parse("type A = (string | number) & (<T>(x: T) -> T)").unwrap();
+
+        let mut ast_verifier = AstVerifier::new();
+        assert!(ast_verifier.compare(input_ast, output_ast));
+    }
+
+    #[test]
+    #[cfg(feature = "luau")]
+    fn test_different_types_in_nested_parentheses() {
+        let input_ast = full_moon::parse("type A = ((string))").unwrap();
+        let output_ast = full_moon::parse("type A = number").unwrap();
+
+        let mut ast_verifier = AstVerifier::new();
+        assert!(!ast_verifier.compare(input_ast, output_ast));
+    }
+
+    #[test]
     fn test_equivalent_hex_numbers_beyond_i64() {
         let input_ast = full_moon::parse("local x = 0xffffffffffffffff").unwrap();
         let output_ast = full_moon::parse("local x = 0xFFFFFFFFFFFFFFFF").unwrap();
