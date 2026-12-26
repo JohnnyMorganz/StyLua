@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a single-line comment after `local` in a local assignment commenting out the names that followed it. The names now move onto the next line, along with any comments before the first name ([#169](https://github.com/JohnnyMorganz/StyLua/issues/169))
+- Fixed blank lines between `local` and the first name of a local assignment being kept as a newline after `local` ([#169](https://github.com/JohnnyMorganz/StyLua/issues/169))
+
 ## [2.7.0] - 2026-12-13
 
 ### Added
