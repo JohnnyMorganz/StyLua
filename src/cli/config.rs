@@ -13,6 +13,11 @@ use stylua_lib::editorconfig;
 
 static CONFIG_FILE_NAME: [&str; 2] = ["stylua.toml", ".stylua.toml"];
 
+#[cfg(feature = "editorconfig")]
+fn is_editorconfig_file(path: &Path) -> bool {
+    path.file_name().is_some_and(|name| name == ".editorconfig")
+}
+
 fn read_config_file(path: &Path) -> Result<Config> {
     let contents = fs::read_to_string(path).context("Failed to read config file")?;
     let config = toml::from_str(&contents).context("Config file not in correct format")?;
@@ -27,6 +32,10 @@ fn read_and_apply_overrides(path: &Path, opt: &Opt) -> Result<Config> {
 pub struct ConfigResolver<'a> {
     config_cache: HashMap<PathBuf, Option<Config>>,
     forced_configuration: Option<Config>,
+    /// An `.editorconfig` passed to `--config-path`. Its sections depend on the file being
+    /// formatted, so it is applied per file instead of being read once up front
+    #[cfg(feature = "editorconfig")]
+    forced_editorconfig: Option<PathBuf>,
     current_directory: PathBuf,
     default_configuration: Config,
     opt: &'a Opt,
@@ -34,9 +43,37 @@ pub struct ConfigResolver<'a> {
 
 impl ConfigResolver<'_> {
     pub fn new(opt: &Opt) -> Result<ConfigResolver<'_>> {
-        let forced_configuration = opt
+        let current_directory = env::current_dir().context("Could not find current directory")?;
+
+        #[cfg(feature = "editorconfig")]
+        let forced_editorconfig = match &opt.config_path {
+            Some(config_path) if is_editorconfig_file(config_path) => {
+                debug!(
+                    "config: explicit editorconfig path provided at {}",
+                    config_path.display()
+                );
+                let config_path = current_directory.join(config_path);
+                // Report a missing or malformed file before formatting anything
+                fs::File::open(&config_path).context("Failed to read config file")?;
+                editorconfig::parse_with_config_file(
+                    Config::default(),
+                    &current_directory.join("*.lua"),
+                    &config_path,
+                )
+                .context("could not parse editorconfig")?;
+                Some(config_path)
+            }
+            _ => None,
+        };
+        #[cfg(feature = "editorconfig")]
+        let toml_config_path = opt
             .config_path
             .as_ref()
+            .filter(|_| forced_editorconfig.is_none());
+        #[cfg(not(feature = "editorconfig"))]
+        let toml_config_path = opt.config_path.as_ref();
+
+        let forced_configuration = toml_config_path
             .map(|config_path| {
                 debug!(
                     "config: explicit config path provided at {}",
@@ -49,7 +86,9 @@ impl ConfigResolver<'_> {
         Ok(ConfigResolver {
             config_cache: HashMap::new(),
             forced_configuration,
-            current_directory: env::current_dir().context("Could not find current directory")?,
+            #[cfg(feature = "editorconfig")]
+            forced_editorconfig,
+            current_directory,
             default_configuration: load_overrides(Config::default(), opt),
             opt,
         })
@@ -79,9 +118,15 @@ impl ConfigResolver<'_> {
             return Ok(configuration);
         }
 
+        let absolute_path = self.current_directory.join(path);
+
+        #[cfg(feature = "editorconfig")]
+        if let Some(editorconfig_path) = &self.forced_editorconfig {
+            return self.load_forced_editorconfig(&absolute_path, editorconfig_path);
+        }
+
         let root = self.get_configuration_search_root(search_root_override);
 
-        let absolute_path = self.current_directory.join(path);
         let parent_path = &absolute_path
             .parent()
             .with_context(|| format!("no parent directory found for {}", path.display()))?;
@@ -111,6 +156,15 @@ impl ConfigResolver<'_> {
             return Ok(configuration);
         }
 
+        #[cfg(feature = "editorconfig")]
+        if let Some(editorconfig_path) = &self.forced_editorconfig {
+            let path = match &self.opt.stdin_filepath {
+                Some(filepath) => self.current_directory.join(filepath),
+                None => self.current_directory.join("*.lua"),
+            };
+            return self.load_forced_editorconfig(&path, editorconfig_path);
+        }
+
         let root = self.get_configuration_search_root(None);
         let my_current_directory = self.current_directory.to_owned();
 
@@ -131,6 +185,14 @@ impl ConfigResolver<'_> {
                 }
             },
         }
+    }
+
+    /// CLI overrides are applied last, the same as for a `stylua.toml` passed to `--config-path`
+    #[cfg(feature = "editorconfig")]
+    fn load_forced_editorconfig(&self, path: &Path, editorconfig_path: &Path) -> Result<Config> {
+        editorconfig::parse_with_config_file(Config::default(), path, editorconfig_path)
+            .map(|config| load_overrides(config, self.opt))
+            .context("could not parse editorconfig")
     }
 
     fn lookup_config_file_in_directory(&self, directory: &Path) -> Result<Option<Config>> {

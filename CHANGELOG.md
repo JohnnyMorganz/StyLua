@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `--config-path` now accepts a file named `.editorconfig`, which is read as EditorConfig instead of TOML, with its sections matched against each file being formatted ([#1006](https://github.com/JohnnyMorganz/StyLua/issues/1006))
+
 ## [2.7.0] - 2026-12-13
 
 ### Added

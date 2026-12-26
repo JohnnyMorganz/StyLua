@@ -289,6 +289,7 @@ This feature can be disabled using `--no-editorconfig`.
 See [EditorConfig](https://editorconfig.org/) for more details.
 
 Use `--config-path <path>` to provide a custom path to the configuration.
+If the file is named `.editorconfig`, it is read as an EditorConfig file, and its sections are matched against each file being formatted.
 If the file provided is not found/malformed, StyLua will exit with an error.
 
 By default, StyLua does not search further than the current directory.
