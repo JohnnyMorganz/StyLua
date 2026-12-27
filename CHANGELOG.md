@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Redundant trailing zeros in the fractional part of number literals are now stripped (e.g. `1.500` becomes `1.5`, `2.000000` becomes `2.0`) ([#990](https://github.com/JohnnyMorganz/StyLua/issues/990))
+
 ## [2.7.0] - 2026-12-13
 
 ### Added
