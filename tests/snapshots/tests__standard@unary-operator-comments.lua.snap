@@ -1,0 +1,33 @@
+---
+source: tests/tests.rs
+expression: "format(&contents, LuaVersion::Lua51)"
+input_file: tests/inputs/unary-operator-comments.lua
+---
+local a =
+	-- comment
+	-b
+local a =
+	-- comment
+	-b
+local a =
+	-- comment
+	-b
+local a = not  --[[ comment ]]b
+foo(
+	-- comment
+	#b,
+	c
+)
+if
+	-- comment
+	not (a or b)
+then
+	c()
+end
+if
+	a and 	-- comment
+not b
+then
+	c()
+end
+

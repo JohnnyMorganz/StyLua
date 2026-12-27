@@ -783,13 +783,17 @@ define_update_trivia!(TableConstructor, |this, leading, trailing| {
         .with_braces(this.braces().update_trivia(leading, trailing))
 });
 
-define_update_leading_trivia!(UnOp, |this, leading| {
+define_update_trivia!(UnOp, |this, leading, trailing| {
     match this {
-        UnOp::Hash(token_reference) => UnOp::Hash(token_reference.update_leading_trivia(leading)),
-        UnOp::Minus(token_reference) => UnOp::Minus(token_reference.update_leading_trivia(leading)),
-        UnOp::Not(token_reference) => UnOp::Not(token_reference.update_leading_trivia(leading)),
+        UnOp::Hash(token_reference) => UnOp::Hash(token_reference.update_trivia(leading, trailing)),
+        UnOp::Minus(token_reference) => {
+            UnOp::Minus(token_reference.update_trivia(leading, trailing))
+        }
+        UnOp::Not(token_reference) => UnOp::Not(token_reference.update_trivia(leading, trailing)),
         #[cfg(feature = "lua53")]
-        UnOp::Tilde(token_reference) => UnOp::Tilde(token_reference.update_leading_trivia(leading)),
+        UnOp::Tilde(token_reference) => {
+            UnOp::Tilde(token_reference.update_trivia(leading, trailing))
+        }
         other => panic!("unknown node {:?}", other),
     }
 });

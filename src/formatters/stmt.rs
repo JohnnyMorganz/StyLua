@@ -43,6 +43,7 @@ use full_moon::{
         punctuated::Punctuated, Block, Call, Do, ElseIf, Expression, FunctionArgs, FunctionCall,
         GenericFor, If, NumericFor, Repeat, Stmt, Suffix, While,
     },
+    node::Node,
     tokenizer::{Token, TokenKind, TokenReference, TokenType},
 };
 
@@ -63,11 +64,27 @@ macro_rules! fmt_stmt {
 pub fn remove_condition_parentheses(expression: Expression) -> Expression {
     match expression.to_owned() {
         Expression::Parentheses {
+            contained,
             expression: inner_expression,
-            ..
         } => {
-            let (_, comments) = trivia_util::take_trailing_comments(&expression);
-            inner_expression.update_trailing_trivia(FormatTriviaType::Append(comments))
+            // Keep any comments attached to the parentheses
+            let (start_parens, end_parens) = contained.tokens();
+            let (inner_leading_trivia, _) = inner_expression.surrounding_trivia();
+            let leading_comments = start_parens
+                .leading_comments()
+                .into_iter()
+                .chain(start_parens.trailing_comments())
+                .chain(trivia_util::comments(inner_leading_trivia.into_iter()))
+                .collect();
+            let trailing_comments = end_parens
+                .leading_comments()
+                .into_iter()
+                .chain(end_parens.trailing_comments())
+                .collect();
+
+            inner_expression
+                .update_leading_trivia(FormatTriviaType::Replace(leading_comments))
+                .update_trailing_trivia(FormatTriviaType::Append(trailing_comments))
         }
         _ => expression,
     }
