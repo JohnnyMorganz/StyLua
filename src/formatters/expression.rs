@@ -261,7 +261,7 @@ fn format_expression_internal(
                 let (leading_comments, trailing_comments) =
                     contained_span_comments(ctx, contained, shape);
 
-                format_expression(ctx, expression, shape)
+                format_expression_internal(ctx, expression, context, shape)
                     .update_leading_trivia(FormatTriviaType::Append(leading_comments))
                     .update_trailing_trivia(FormatTriviaType::Append(trailing_comments))
             } else {

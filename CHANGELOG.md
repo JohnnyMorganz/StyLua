@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed necessary parentheses being removed when they were doubled up. `((-X)) ^ Y` was formatted as `-X ^ Y`, changing the meaning of the expression, and in Luau `((expr :: assertion)) < Y` was formatted as `expr :: assertion < Y`, causing a syntax error
+
 ## [2.7.0] - 2026-12-13
 
 ### Added
