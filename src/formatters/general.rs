@@ -96,6 +96,82 @@ pub fn trivia_to_vec(
     output
 }
 
+/// Formats a number literal: adds a leading zero before a bare decimal point
+/// (`.5` -> `0.5`) and strips redundant trailing zeros from the fractional
+/// part (`1.500` -> `1.5`, `2.000000` -> `2.0`). At least one fractional digit
+/// is always kept, so a float literal never becomes an integer literal
+/// (which would change its type in Lua 5.3+). Anything that does not parse as
+/// a plain decimal or hexadecimal float is returned unchanged.
+fn format_number(text: &str) -> String {
+    let text = if let Some(rest) = text.strip_prefix('.') {
+        format!("0.{rest}")
+    } else if let Some(rest) = text.strip_prefix("-.") {
+        format!("-0.{rest}")
+    } else {
+        text.to_string()
+    };
+
+    let (sign, body) = match text.strip_prefix('-') {
+        Some(rest) => ("-", rest),
+        None => ("", text.as_str()),
+    };
+
+    // Binary literals have no fractional part.
+    if body.starts_with("0b") || body.starts_with("0B") {
+        return text;
+    }
+    let is_hex = body.starts_with("0x") || body.starts_with("0X");
+    let exponent_marker = if is_hex { ['p', 'P'] } else { ['e', 'E'] };
+    let is_digit = |c: char| {
+        if is_hex {
+            c.is_ascii_hexdigit()
+        } else {
+            c.is_ascii_digit()
+        }
+    };
+
+    let Some((integer, rest)) = body.split_once('.') else {
+        return text;
+    };
+    let (fraction, exponent) = match rest.find(exponent_marker) {
+        Some(idx) => (&rest[..idx], &rest[idx..]),
+        None => (rest, ""),
+    };
+
+    // Bail out on anything unexpected (suffixes such as LuaJIT's `LL`, a
+    // trailing decimal point with no fraction, malformed exponents, ...).
+    let integer_digits = if is_hex { &integer[2..] } else { integer };
+    let valid_part =
+        |part: &str| part.chars().all(|c| is_digit(c) || c == '_') && part.chars().any(is_digit);
+    let exponent_digits = exponent
+        .get(1..)
+        .map(|e| e.strip_prefix(['+', '-']).unwrap_or(e));
+    let valid_exponent = match exponent_digits {
+        None => exponent.is_empty(),
+        Some(digits) => valid_part(digits),
+    };
+    if !(integer_digits.is_empty() || valid_part(integer_digits))
+        || !valid_part(fraction)
+        || !valid_exponent
+    {
+        return text;
+    }
+
+    // Strip trailing zeros (and any digit separators left dangling by them),
+    // keeping at least one fractional digit: `000` -> `0`, `50_0` -> `5`.
+    let mut fraction = fraction;
+    loop {
+        let trimmed = fraction.trim_end_matches('0').trim_end_matches('_');
+        if trimmed == fraction {
+            break;
+        }
+        fraction = trimmed;
+    }
+    let fraction = if fraction.is_empty() { "0" } else { fraction };
+
+    format!("{sign}{integer}.{fraction}{exponent}")
+}
+
 fn format_string_literal(
     ctx: &Context,
     literal: &ShortString,
@@ -201,18 +277,9 @@ pub fn format_token(
     let mut trailing_trivia: Option<Vec<Token>> = None;
 
     let token_type = match token.token_type() {
-        TokenType::Number { text } => {
-            let text = if text.starts_with('.') {
-                String::from("0") + text.as_str()
-            } else if text.starts_with("-.") {
-                String::from("-0") + text.get(1..).expect("unknown number literal")
-            } else {
-                text.to_string()
-            }
-            .into();
-
-            TokenType::Number { text }
-        }
+        TokenType::Number { text } => TokenType::Number {
+            text: format_number(text).into(),
+        },
         TokenType::StringLiteral {
             literal,
             multi_line_depth,
@@ -775,5 +842,36 @@ pub fn format_eof(ctx: &Context, eof: &TokenReference, shape: Shape) -> TokenRef
             Token::new(TokenType::Eof),
             Vec::new(),
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::format_number;
+
+    #[test]
+    fn strips_redundant_trailing_zeros() {
+        assert_eq!(format_number("1.500"), "1.5");
+        assert_eq!(format_number("2.000000"), "2.0");
+        assert_eq!(format_number("0.2500e3"), "0.25e3");
+        assert_eq!(format_number("1.2300E-10"), "1.23E-10");
+        assert_eq!(format_number(".750"), "0.75");
+        assert_eq!(format_number("-.500"), "-0.5");
+        assert_eq!(format_number("0x1.800p1"), "0x1.8p1");
+        assert_eq!(format_number("0x1.000p0"), "0x1.0p0");
+        assert_eq!(format_number("1_000.500_000"), "1_000.5");
+    }
+
+    #[test]
+    fn leaves_other_numbers_alone() {
+        assert_eq!(format_number("100"), "100");
+        assert_eq!(format_number("1.5"), "1.5");
+        assert_eq!(format_number("1.0"), "1.0");
+        assert_eq!(format_number("1."), "1.");
+        assert_eq!(format_number("5e-5"), "5e-5");
+        assert_eq!(format_number("0x12"), "0x12");
+        assert_eq!(format_number("0b1010"), "0b1010");
+        assert_eq!(format_number(".5"), "0.5");
+        assert_eq!(format_number("-.1e+5"), "-0.1e+5");
     }
 }

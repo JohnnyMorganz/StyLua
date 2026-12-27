@@ -10,4 +10,9 @@ local e = -0.5
 local f = 0.2e-5
 local g = -0.1e+5
 local h = 0x12
+local i = 1.5
+local j = 2.0
+local k = 0.25e3
+local l = 0.75
+local m = 10.0
 
