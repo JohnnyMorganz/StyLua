@@ -228,6 +228,8 @@ pub enum SpaceAfterFunctionNames {
     Calls,
     /// Use spaces after function names in definitions and calls.
     Always,
+    /// Use spaces only for anonymous function definitions, after the `function` keyword.
+    Anonymous,
 }
 
 /// The configuration to use when formatting.
@@ -281,6 +283,7 @@ pub struct Config {
     /// * if space_after_function_names is set to [`SpaceAfterFunctionNames::Definitions`] a space is used only for definitions.
     /// * if space_after_function_names is set to [`SpaceAfterFunctionNames::Calls`] a space is used only for calls.
     /// * if space_after_function_names is set to [`SpaceAfterFunctionNames::Always`] a space is used for both definitions and calls.
+    /// * if space_after_function_names is set to [`SpaceAfterFunctionNames::Anonymous`] a space is used only for anonymous function definitions.
     pub space_after_function_names: SpaceAfterFunctionNames,
 }
 

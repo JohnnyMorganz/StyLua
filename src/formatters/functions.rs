@@ -18,8 +18,8 @@ use crate::formatters::luau::{
 };
 use crate::{
     context::{
-        create_function_call_trivia, create_function_definition_trivia, create_indent_trivia,
-        create_newline_trivia, Context,
+        create_anonymous_function_trivia, create_function_call_trivia,
+        create_function_definition_trivia, create_indent_trivia, create_newline_trivia, Context,
     },
     fmt_symbol,
     formatters::{
@@ -65,9 +65,9 @@ pub fn format_anonymous_function(
         })
         .collect();
 
-    let function_definition_trivia = vec![create_function_definition_trivia(ctx)];
+    let anonymous_function_trivia = vec![create_anonymous_function_trivia(ctx)];
     let function_token = fmt_symbol!(ctx, anonymous_function.function_token(), "function", shape)
-        .update_trailing_trivia(FormatTriviaType::Append(function_definition_trivia));
+        .update_trailing_trivia(FormatTriviaType::Append(anonymous_function_trivia));
     let function_body = format_function_body(
         ctx,
         anonymous_function.body(),
