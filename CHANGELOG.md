@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added option `Anonymous` to `space_after_function_names`, which adds a space only in anonymous function definitions (e.g. `function ()`) ([#1154](https://github.com/JohnnyMorganz/StyLua/issues/1154))
+
 ## [2.7.0] - 2026-12-13
 
 ### Added

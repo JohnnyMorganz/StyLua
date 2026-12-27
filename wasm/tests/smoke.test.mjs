@@ -100,6 +100,10 @@ describe("StyLua WASM Smoke Tests (ESM)", () => {
         typeof stylua.SpaceAfterFunctionNames.Always,
         "number"
       );
+      assert.strictEqual(
+        typeof stylua.SpaceAfterFunctionNames.Anonymous,
+        "number"
+      );
     });
   });
 

@@ -71,7 +71,8 @@ property_choice! {
     (Always, "always"),
     (Definitions, "definitions"),
     (Calls, "calls"),
-    (Never, "never")
+    (Never, "never"),
+    (Anonymous, "anonymous")
 }
 
 property_choice! {
@@ -158,6 +159,7 @@ fn load(mut config: Config, properties: &Properties) -> Config {
             SpaceAfterFunctionNamesChoice::Definitions => SpaceAfterFunctionNames::Definitions,
             SpaceAfterFunctionNamesChoice::Calls => SpaceAfterFunctionNames::Calls,
             SpaceAfterFunctionNamesChoice::Never => SpaceAfterFunctionNames::Never,
+            SpaceAfterFunctionNamesChoice::Anonymous => SpaceAfterFunctionNames::Anonymous,
         };
     }
     if let Ok(collapse_simple_statement) = properties.get::<CollapseSimpleStatementChoice>() {
@@ -410,6 +412,17 @@ mod tests {
         assert_eq!(
             config.space_after_function_names,
             SpaceAfterFunctionNames::Never
+        );
+    }
+
+    #[test]
+    fn test_space_after_function_names_anonymous() {
+        let mut properties = Properties::new();
+        properties.insert_raw_for_key("space_after_function_names", "Anonymous");
+        let config = Config::from(&properties);
+        assert_eq!(
+            config.space_after_function_names,
+            SpaceAfterFunctionNames::Anonymous
         );
     }
 
