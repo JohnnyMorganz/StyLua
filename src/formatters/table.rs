@@ -2,7 +2,10 @@ use crate::{
     context::{create_indent_trivia, create_newline_trivia, Context, FormatNode},
     fmt_symbol,
     formatters::{
-        expression::{format_expression, hang_expression, is_brackets_string},
+        expression::{
+            format_expression, hang_expression, is_brackets_string,
+            trailing_comments_without_parentheses,
+        },
         functions::should_collapse_function_body,
         general::{
             format_contained_span, format_end_token, format_token, format_token_reference,
@@ -44,7 +47,8 @@ fn format_field_expression_value(
 ) -> Expression {
     // Remove singleline comments from the output expression as it will be moved after the comma
     // Retain multiline comments in place
-    let multiline_comments = expression.trailing_comments_search(CommentSearch::Multiline);
+    let multiline_comments =
+        trailing_comments_without_parentheses(expression, CommentSearch::Multiline);
     let trailing_trivia = FormatTriviaType::Replace(multiline_comments);
 
     if trivia_util::can_hang_expression(expression) {
@@ -78,7 +82,8 @@ fn hang_field_value_at_equals_due_to_comments(
 ) -> (TokenReference, Expression) {
     // Remove singleline comments from the output expression as it will be moved after the comma
     // Retain multiline comments in place
-    let multiline_comments = expression.trailing_comments_search(CommentSearch::Multiline);
+    let multiline_comments =
+        trailing_comments_without_parentheses(expression, CommentSearch::Multiline);
     let trailing_trivia = FormatTriviaType::Replace(multiline_comments);
 
     let (equal_token, expression) = hang_at_equals_due_to_comments(ctx, equal, expression, shape);
@@ -165,7 +170,7 @@ fn format_field(
             equal,
             value,
         } => {
-            trailing_trivia = value.trailing_comments_search(CommentSearch::Single);
+            trailing_trivia = trailing_comments_without_parentheses(value, CommentSearch::Single);
             let brackets = format_contained_span(ctx, brackets, shape);
 
             let space_brackets = is_brackets_string(key);
@@ -209,7 +214,7 @@ fn format_field(
             }
         }
         Field::NameKey { key, equal, value } => {
-            trailing_trivia = value.trailing_comments_search(CommentSearch::Single);
+            trailing_trivia = trailing_comments_without_parentheses(value, CommentSearch::Single);
             let key = format_token_reference(ctx, key, shape);
 
             // Get the new leading comments to add before the key, and the equal token
@@ -246,7 +251,8 @@ fn format_field(
             Field::SetConstructor { dot, name }
         }
         Field::NoKey(expression) => {
-            trailing_trivia = expression.trailing_comments_search(CommentSearch::Single);
+            trailing_trivia =
+                trailing_comments_without_parentheses(expression, CommentSearch::Single);
 
             if let TableType::MultiLine = table_type {
                 let formatted_expression = format_field_expression_value(ctx, expression, shape);

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed comments inside parentheses being removed together with the parentheses, for example in `local x = ( -- comment` or `if (--[[ comment ]] a or b) then`
+- Fixed a comment between a unary operator and its operand commenting out the operand (`not -- comment`)
+
 ## [2.7.0] - 2026-12-13
 
 ### Added

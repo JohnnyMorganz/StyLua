@@ -1,6 +1,11 @@
 use crate::{
     context::{create_indent_trivia, create_newline_trivia, Context},
-    formatters::trivia::{FormatTriviaType, UpdateLeadingTrivia, UpdateTrailingTrivia},
+    formatters::{
+        expression::{
+            comments_inside_contained_span, should_remove_parentheses, ExpressionContext,
+        },
+        trivia::{FormatTriviaType, UpdateLeadingTrivia, UpdateTrailingTrivia},
+    },
     shape::Shape,
 };
 #[cfg(feature = "luau")]
@@ -440,21 +445,64 @@ impl GetTrailingTrivia for AnonymousFunction {
     }
 }
 
+/// Gets the leading trivia of an expression present in the given context.
+/// Any excess parentheses are removed when formatting, which moves the comments inside of them before the expression.
+fn expression_leading_trivia(expression: &Expression, context: ExpressionContext) -> Vec<Token> {
+    match expression {
+        Expression::Parentheses {
+            contained,
+            expression,
+        } => {
+            let mut trivia = GetLeadingTrivia::leading_trivia(contained.tokens().0);
+            if should_remove_parentheses(expression, context) {
+                trivia.append(&mut comments_inside_contained_span(contained));
+                trivia.append(&mut expression.leading_comments());
+            }
+            trivia
+        }
+        _ => expression.leading_trivia(),
+    }
+}
+
+fn unop_token(unop: &UnOp) -> &TokenReference {
+    match unop {
+        UnOp::Minus(token_ref) | UnOp::Not(token_ref) | UnOp::Hash(token_ref) => token_ref,
+        #[cfg(feature = "lua53")]
+        UnOp::Tilde(token_ref) => token_ref,
+        other => panic!("unknown node {:?}", other),
+    }
+}
+
+/// Gets the comments between a unary operator and its operand which are moved to before the operator when formatting.
+/// Multiline comments directly after the operator are safe to keep in place.
+pub fn unary_operand_comments(unop: &UnOp, operand: &Expression) -> Vec<Token> {
+    let token = unop_token(unop);
+    let operand_leading_trivia =
+        expression_leading_trivia(operand, ExpressionContext::UnaryOrBinary);
+
+    if token.has_trailing_comments(CommentSearch::Single)
+        || operand_leading_trivia.iter().any(trivia_is_comment)
+    {
+        comments(token.trailing_trivia().chain(operand_leading_trivia.iter())).collect()
+    } else {
+        vec![]
+    }
+}
+
 impl GetLeadingTrivia for Expression {
     fn leading_trivia(&self) -> Vec<Token> {
         match self {
-            Expression::Parentheses { contained, .. } => {
-                GetLeadingTrivia::leading_trivia(contained.tokens().0)
+            Expression::Parentheses { .. } => {
+                expression_leading_trivia(self, ExpressionContext::Standard)
             }
-            Expression::UnaryOperator { unop, .. } => match unop {
-                UnOp::Minus(token_ref) | UnOp::Not(token_ref) | UnOp::Hash(token_ref) => {
-                    GetLeadingTrivia::leading_trivia(token_ref)
-                }
-                #[cfg(feature = "lua53")]
-                UnOp::Tilde(token_ref) => GetLeadingTrivia::leading_trivia(token_ref),
-                other => panic!("unknown node {:?}", other),
-            },
-            Expression::BinaryOperator { lhs, .. } => lhs.leading_trivia(),
+            Expression::UnaryOperator { unop, expression } => {
+                let mut trivia = GetLeadingTrivia::leading_trivia(unop_token(unop));
+                trivia.append(&mut unary_operand_comments(unop, expression));
+                trivia
+            }
+            Expression::BinaryOperator { lhs, binop, .. } => {
+                expression_leading_trivia(lhs, ExpressionContext::for_binop_lhs(binop))
+            }
             Expression::Function(anonymous_function) => anonymous_function.leading_trivia(),
             Expression::FunctionCall(function_call) => function_call.prefix().leading_trivia(),
             #[cfg(feature = "luau")]
@@ -476,7 +524,9 @@ impl GetLeadingTrivia for Expression {
             Expression::Symbol(token_ref) => GetLeadingTrivia::leading_trivia(token_ref),
             Expression::Var(var) => var.leading_trivia(),
             #[cfg(feature = "luau")]
-            Expression::TypeAssertion { expression, .. } => expression.leading_trivia(),
+            Expression::TypeAssertion { expression, .. } => {
+                expression_leading_trivia(expression, ExpressionContext::TypeAssertion)
+            }
             other => panic!("unknown node {:?}", other),
         }
     }
@@ -1230,7 +1280,9 @@ impl GetLeadingTrivia for Prefix {
     fn leading_trivia(&self) -> Vec<Token> {
         match self {
             Prefix::Name(token) => GetLeadingTrivia::leading_trivia(token),
-            Prefix::Expression(expression) => expression.leading_trivia(),
+            Prefix::Expression(expression) => {
+                expression_leading_trivia(expression, ExpressionContext::Prefix)
+            }
             other => unreachable!("unknown prefix {:?}", other),
         }
     }

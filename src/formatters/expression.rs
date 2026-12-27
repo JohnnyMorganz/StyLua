@@ -59,7 +59,7 @@ macro_rules! fmt_op {
 }
 
 #[derive(Clone, Copy)]
-enum ExpressionContext {
+pub enum ExpressionContext {
     /// Standard expression, with no special context
     Standard,
     /// The expression originates from a [`Prefix`] node. The special context here is that the expression will
@@ -85,6 +85,16 @@ enum ExpressionContext {
     /// The internal expression is having a unary operation applied to it: the `expr` part of #expr.
     /// If this occurs, and `expr` is a type assertion, then we need to keep the parentheses
     UnaryOrBinary,
+}
+
+impl ExpressionContext {
+    /// The context of the expression on the left hand side of the given binary operator
+    pub fn for_binop_lhs(binop: &BinOp) -> Self {
+        match binop {
+            BinOp::Caret(_) => ExpressionContext::BinaryLHSExponent,
+            _ => ExpressionContext::BinaryLHS,
+        }
+    }
 }
 
 pub fn format_binop(ctx: &Context, binop: &BinOp, shape: Shape) -> BinOp {
@@ -186,6 +196,23 @@ fn check_excess_parentheses(internal_expression: &Expression, context: Expressio
     }
 }
 
+/// Determines whether the parentheses around the provided internal expression are removed when formatting
+pub fn should_remove_parentheses(
+    internal_expression: &Expression,
+    context: ExpressionContext,
+) -> bool {
+    // If the context is for a prefix, we should always keep the parentheses, as they are always required
+    #[cfg(feature = "luau")]
+    let keep_parentheses = matches!(
+        context,
+        ExpressionContext::Prefix | ExpressionContext::TypeAssertion
+    );
+    #[cfg(not(feature = "luau"))]
+    let keep_parentheses = matches!(context, ExpressionContext::Prefix);
+
+    !keep_parentheses && check_excess_parentheses(internal_expression, context)
+}
+
 /// Formats an Expression node
 pub fn format_expression(ctx: &Context, expression: &Expression, shape: Shape) -> Expression {
     format_expression_internal(ctx, expression, ExpressionContext::Standard, shape)
@@ -244,20 +271,9 @@ fn format_expression_internal(
             contained,
             expression,
         } => {
-            #[cfg(feature = "luau")]
-            let keep_parentheses = matches!(
-                context,
-                ExpressionContext::Prefix | ExpressionContext::TypeAssertion
-            );
-            #[cfg(not(feature = "luau"))]
-            let keep_parentheses = matches!(context, ExpressionContext::Prefix);
-
             // Examine whether the internal expression requires parentheses
             // If not, just format and return the internal expression. Otherwise, format the parentheses
-            let use_internal_expression = check_excess_parentheses(expression, context);
-
-            // If the context is for a prefix, we should always keep the parentheses, as they are always required
-            if use_internal_expression && !keep_parentheses {
+            if should_remove_parentheses(expression, context) {
                 let (leading_comments, trailing_comments) =
                     contained_span_comments(ctx, contained, shape);
 
@@ -272,6 +288,7 @@ fn format_expression_internal(
             }
         }
         Expression::UnaryOperator { unop, expression } => {
+            let operand_comments = trivia_util::unary_operand_comments(unop, expression);
             let unop = format_unop(ctx, unop, shape);
             let shape = shape + strip_leading_trivia(&unop).to_string().len();
             let expression = format_expression_internal(
@@ -280,6 +297,8 @@ fn format_expression_internal(
                 ExpressionContext::UnaryOrBinary,
                 shape,
             );
+            let (unop, expression) =
+                hoist_unary_operand_comments(ctx, unop, expression, operand_comments, shape);
             let expression = parenthesise_double_minus(&unop, expression);
 
             Expression::UnaryOperator {
@@ -311,6 +330,34 @@ fn format_expression_internal(
     }
 }
 
+/// Gets the comments directly inside of a contained span, which would be lost when the span is removed.
+pub fn comments_inside_contained_span(contained_span: &ContainedSpan) -> Vec<Token> {
+    let (start_parens, end_parens) = contained_span.tokens();
+    trivia_util::comments(
+        start_parens
+            .trailing_trivia()
+            .chain(end_parens.leading_trivia()),
+    )
+    .collect()
+}
+
+/// Gets the trailing comments an expression will have once any excess parentheses around it are removed.
+pub fn trailing_comments_without_parentheses(
+    expression: &Expression,
+    search: CommentSearch,
+) -> Vec<Token> {
+    let mut comments = match expression {
+        Expression::Parentheses { expression, .. }
+            if should_remove_parentheses(expression, ExpressionContext::Standard) =>
+        {
+            trailing_comments_without_parentheses(expression, search)
+        }
+        _ => vec![],
+    };
+    comments.append(&mut expression.trailing_comments_search(search));
+    comments
+}
+
 fn contained_span_comments(
     ctx: &Context,
     contained_span: &ContainedSpan,
@@ -327,6 +374,21 @@ fn contained_span_comments(
             ]
         })
         // .chain(std::iter::once(create_indent_trivia(ctx, shape)))
+        .chain(
+            comments_inside_contained_span(contained_span)
+                .into_iter()
+                .flat_map(|x| {
+                    if trivia_util::trivia_is_singleline_comment(&x) {
+                        vec![
+                            create_indent_trivia(ctx, shape),
+                            x,
+                            create_newline_trivia(ctx),
+                        ]
+                    } else {
+                        vec![x]
+                    }
+                }),
+        )
         .collect();
 
     let trailing_comments =
@@ -912,6 +974,43 @@ pub fn format_unop(ctx: &Context, unop: &UnOp, shape: Shape) -> UnOp {
     }, |other| panic!("unknown node {:?}", other))
 }
 
+/// Moves any comments between a unary operator and its operand to before the operator.
+/// Otherwise, a comment could comment out the operand, or turn a unary minus into the start of a comment.
+fn hoist_unary_operand_comments(
+    ctx: &Context,
+    unop: UnOp,
+    expression: Expression,
+    operand_comments: Vec<Token>,
+    shape: Shape,
+) -> (UnOp, Expression) {
+    if operand_comments.is_empty() {
+        return (unop, expression);
+    }
+
+    let leading_trivia = operand_comments
+        .into_iter()
+        .flat_map(|x| {
+            vec![
+                create_indent_trivia(ctx, shape),
+                x,
+                create_newline_trivia(ctx),
+            ]
+        })
+        .collect();
+    let trailing_trivia = match unop {
+        UnOp::Not(_) => vec![Token::new(TokenType::spaces(1))],
+        _ => vec![],
+    };
+
+    (
+        unop.update_trivia(
+            FormatTriviaType::Append(leading_trivia),
+            FormatTriviaType::Replace(trailing_trivia),
+        ),
+        expression.update_leading_trivia(FormatTriviaType::Replace(vec![])),
+    )
+}
+
 /// If we have a unary minus whose operand is also a unary minus (e.g. `- -foo`),
 /// the two minus signs would collapse into `--foo`, which is a comment in Lua.
 /// This function wraps the operand in parentheses when necessary: `- -foo` → `-(-foo)`.
@@ -1389,20 +1488,9 @@ fn format_hanging_expression_(
             } else {
                 shape
             };
-            #[cfg(feature = "luau")]
-            let keep_parentheses = matches!(
-                expression_context,
-                ExpressionContext::Prefix | ExpressionContext::TypeAssertion
-            );
-            #[cfg(not(feature = "luau"))]
-            let keep_parentheses = matches!(expression_context, ExpressionContext::Prefix);
-
             // Examine whether the internal expression requires parentheses
             // If not, just format and return the internal expression. Otherwise, format the parentheses
-            let use_internal_expression = check_excess_parentheses(expression, expression_context);
-
-            // If the context is for a prefix, we should always keep the parentheses, as they are always required
-            if use_internal_expression && !keep_parentheses {
+            if should_remove_parentheses(expression, expression_context) {
                 let (leading_comments, trailing_comments) =
                     contained_span_comments(ctx, contained, shape);
                 format_hanging_expression_(
@@ -1469,6 +1557,7 @@ fn format_hanging_expression_(
             }
         }
         Expression::UnaryOperator { unop, expression } => {
+            let operand_comments = trivia_util::unary_operand_comments(unop, expression);
             let unop = format_unop(ctx, unop, shape);
             let shape = shape + strip_leading_trivia(&unop).to_string().len();
             let expression = format_hanging_expression_(
@@ -1478,6 +1567,8 @@ fn format_hanging_expression_(
                 ExpressionContext::UnaryOrBinary,
                 lhs_range,
             );
+            let (unop, expression) =
+                hoist_unary_operand_comments(ctx, unop, expression, operand_comments, shape);
             let expression = parenthesise_double_minus(&unop, expression);
 
             Expression::UnaryOperator {
