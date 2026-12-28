@@ -755,33 +755,202 @@ pub fn format_if(ctx: &Context, if_node: &If, shape: Shape) -> If {
     if_node
 }
 
+/// Puts each leading comment of an expression on its own line, and indents the expression below them.
+/// This expects the preceding token to end with a newline.
+fn indent_expression_with_leading_comments(
+    ctx: &Context,
+    expression: &Expression,
+    shape: Shape,
+) -> Expression {
+    let leading_trivia = expression
+        .leading_comments()
+        .into_iter()
+        .flat_map(|comment| {
+            [
+                create_indent_trivia(ctx, shape),
+                comment,
+                create_newline_trivia(ctx),
+            ]
+        })
+        .chain(std::iter::once(create_indent_trivia(ctx, shape)))
+        .collect();
+
+    expression.update_leading_trivia(FormatTriviaType::Replace(leading_trivia))
+}
+
+/// Formats a separator (`=` or `,`) in the header of a numeric for loop, and the expression after it.
+/// `comments` are the comments found between the previous part of the header and the expression.
+/// If there is a single-line comment in between, then the expression must go onto its own line, otherwise it would
+/// be commented out. In this case, all of `comments` are placed after the separator.
+fn hang_numeric_for_expression(
+    ctx: &Context,
+    separator: TokenReference,
+    comments: Vec<Token>,
+    expression: &Expression,
+    shape: Shape,
+) -> (TokenReference, Expression) {
+    let shape = shape.reset().increment_additional_indent();
+
+    let mut trailing_trivia = Vec::new();
+    let mut on_new_line = false;
+    for comment in comments {
+        trailing_trivia.push(match on_new_line {
+            true => create_indent_trivia(ctx, shape),
+            false => Token::new(TokenType::spaces(1)),
+        });
+        on_new_line = trivia_util::trivia_is_singleline_comment(&comment);
+        trailing_trivia.push(comment);
+        if on_new_line {
+            trailing_trivia.push(create_newline_trivia(ctx));
+        }
+    }
+    if !on_new_line {
+        trailing_trivia.push(create_newline_trivia(ctx));
+    }
+
+    let separator = separator.update_trivia(
+        FormatTriviaType::Replace(vec![]),
+        FormatTriviaType::Replace(trailing_trivia),
+    );
+    let expression = indent_expression_with_leading_comments(
+        ctx,
+        &format_expression(ctx, expression, shape),
+        shape,
+    );
+
+    (separator, expression)
+}
+
+/// Formats a comma in the header of a numeric for loop, and the expressions on both sides of it.
+/// `previous` should already be formatted.
+fn format_numeric_for_comma(
+    ctx: &Context,
+    previous: Expression,
+    comma: &TokenReference,
+    next: &Expression,
+    shape: Shape,
+) -> (Expression, TokenReference, Expression) {
+    let comments: Vec<Token> = trivia_util::comments(comma.leading_trivia())
+        .chain(trivia_util::comments(comma.trailing_trivia()))
+        .collect();
+
+    if previous.has_trailing_comments(CommentSearch::Single)
+        || comments
+            .iter()
+            .any(trivia_util::trivia_is_singleline_comment)
+        || next.has_leading_comments(CommentSearch::Single)
+    {
+        let comments = trivia_util::comments(previous.trailing_trivia().iter())
+            .chain(comments)
+            .collect();
+        let previous = previous.update_trailing_trivia(FormatTriviaType::Replace(vec![]));
+        let (comma, next) = hang_numeric_for_expression(
+            ctx,
+            fmt_symbol!(ctx, comma, ",", shape),
+            comments,
+            next,
+            shape,
+        );
+        (previous, comma, next)
+    } else {
+        (
+            previous,
+            fmt_symbol!(ctx, comma, ", ", shape),
+            format_expression(ctx, next, shape),
+        )
+    }
+}
+
 /// Format a NumericFor node
 pub fn format_numeric_for(ctx: &Context, numeric_for: &NumericFor, shape: Shape) -> NumericFor {
     // Create trivia
     let leading_trivia = vec![create_indent_trivia(ctx, shape)];
     let trailing_trivia = vec![create_newline_trivia(ctx)];
 
-    let for_token = fmt_symbol!(ctx, numeric_for.for_token(), "for ", shape)
-        .update_leading_trivia(FormatTriviaType::Append(leading_trivia.to_owned()));
-    let index_variable = format_token_reference(ctx, numeric_for.index_variable(), shape);
+    let mut for_token = fmt_symbol!(ctx, numeric_for.for_token(), "for ", shape);
+    let mut index_variable = format_token_reference(ctx, numeric_for.index_variable(), shape);
 
     #[cfg(feature = "luau")]
-    let type_specifier = numeric_for
+    let mut type_specifier = numeric_for
         .type_specifier()
         .map(|type_specifier| format_type_specifier(ctx, type_specifier, shape));
 
-    // TODO: Should we actually update the shape here?
-    let equal_token = fmt_symbol!(ctx, numeric_for.equal_token(), " = ", shape);
-    let start = format_expression(ctx, numeric_for.start(), shape);
-    let start_end_comma = fmt_symbol!(ctx, numeric_for.start_end_comma(), ", ", shape);
-    let end = format_expression(ctx, numeric_for.end(), shape);
+    // Comments between `for` and the start expression, excluding those leading the start expression
+    let mut start_comments: Vec<Token> =
+        trivia_util::comments(numeric_for.for_token().trailing_trivia())
+            .chain(trivia_util::comments(
+                numeric_for.index_variable().trailing_trivia(),
+            ))
+            .collect();
+    #[cfg(feature = "luau")]
+    if let Some(type_specifier) = numeric_for.type_specifier() {
+        start_comments.extend(trivia_util::comments(
+            type_specifier.trailing_trivia().iter(),
+        ));
+    }
+    start_comments.extend(trivia_util::comments(
+        numeric_for.equal_token().leading_trivia(),
+    ));
+    start_comments.extend(trivia_util::comments(
+        numeric_for.equal_token().trailing_trivia(),
+    ));
 
-    let (end_step_comma, step) = match (numeric_for.end_step_comma(), numeric_for.step()) {
-        (Some(end_step_comma), Some(step)) => (
-            Some(fmt_symbol!(ctx, end_step_comma, ", ", shape)),
-            Some(format_expression(ctx, step, shape)),
-        ),
-        (None, None) => (None, None),
+    // TODO: Should we actually update the shape here?
+    let (equal_token, start) = if start_comments
+        .iter()
+        .any(trivia_util::trivia_is_singleline_comment)
+        || numeric_for
+            .start()
+            .has_leading_comments(CommentSearch::Single)
+    {
+        for_token = for_token.update_trailing_trivia(FormatTriviaType::Replace(vec![Token::new(
+            TokenType::spaces(1),
+        )]));
+        index_variable = index_variable.update_trailing_trivia(FormatTriviaType::Replace(vec![]));
+        #[cfg(feature = "luau")]
+        {
+            type_specifier = type_specifier.map(|type_specifier| {
+                type_specifier.update_trailing_trivia(FormatTriviaType::Replace(vec![]))
+            });
+        }
+
+        let (equal_token, start) = hang_numeric_for_expression(
+            ctx,
+            fmt_symbol!(ctx, numeric_for.equal_token(), "=", shape),
+            start_comments,
+            numeric_for.start(),
+            shape,
+        );
+        (
+            equal_token.update_leading_trivia(FormatTriviaType::Replace(vec![Token::new(
+                TokenType::spaces(1),
+            )])),
+            start,
+        )
+    } else {
+        (
+            fmt_symbol!(ctx, numeric_for.equal_token(), " = ", shape),
+            format_expression(ctx, numeric_for.start(), shape),
+        )
+    };
+    let for_token =
+        for_token.update_leading_trivia(FormatTriviaType::Append(leading_trivia.to_owned()));
+
+    let (start, start_end_comma, end) = format_numeric_for_comma(
+        ctx,
+        start,
+        numeric_for.start_end_comma(),
+        numeric_for.end(),
+        shape,
+    );
+
+    let (end, end_step_comma, step) = match (numeric_for.end_step_comma(), numeric_for.step()) {
+        (Some(end_step_comma), Some(step)) => {
+            let (end, end_step_comma, step) =
+                format_numeric_for_comma(ctx, end, end_step_comma, step, shape);
+            (end, Some(end_step_comma), Some(step))
+        }
+        (None, None) => (end, None, None),
         _ => unreachable!("Got numeric for end step comma with no step or vice versa"),
     };
 
@@ -864,18 +1033,34 @@ pub fn format_repeat_block(ctx: &Context, repeat_block: &Repeat, shape: Shape) -
         );
     let block_shape = shape.reset().increment_block_indent();
     let block = format_block(ctx, repeat_block.block(), block_shape);
-    let until_token = fmt_symbol!(ctx, repeat_block.until_token(), "until ", shape)
-        .update_leading_trivia(FormatTriviaType::Append(leading_trivia));
 
     // Remove parentheses around the condition
     let condition = remove_condition_parentheses(repeat_block.until().to_owned());
 
+    // A single-line comment after `until` would comment out the condition, so put the condition on its own line
+    let condition_on_own_line = repeat_block
+        .until_token()
+        .has_trailing_comments(CommentSearch::Single)
+        || condition.has_leading_comments(CommentSearch::Single);
+
+    let until_token = match condition_on_own_line {
+        true => fmt_symbol!(ctx, repeat_block.until_token(), "until", shape)
+            .update_trailing_trivia(FormatTriviaType::Append(vec![create_newline_trivia(ctx)])),
+        false => fmt_symbol!(ctx, repeat_block.until_token(), "until ", shape),
+    }
+    .update_leading_trivia(FormatTriviaType::Append(leading_trivia));
+
+    // The shape at the start of the condition
+    let shape = match condition_on_own_line {
+        true => shape.reset().increment_additional_indent(),
+        false => shape + 6, // 6 = "until "
+    };
+
     // Determine if we need to hang the condition
-    let singleline_shape = shape + (6 + strip_trivia(&condition).to_string().len()); // 6 = "until "
+    let singleline_shape = shape + strip_trivia(&condition).to_string().len();
     let require_multiline_expression =
         singleline_shape.over_budget() || condition.has_inline_comments();
 
-    let shape = shape + 6; // 6 = "until "
     let until = match require_multiline_expression {
         true => {
             let shape = shape.increment_additional_indent();
@@ -883,6 +1068,10 @@ pub fn format_repeat_block(ctx: &Context, repeat_block: &Repeat, shape: Shape) -
         }
         false => format_expression(ctx, &condition, shape)
             .update_trailing_trivia(FormatTriviaType::Append(trailing_trivia)),
+    };
+    let until = match condition_on_own_line {
+        true => indent_expression_with_leading_comments(ctx, &until, shape),
+        false => until,
     };
 
     repeat_block
