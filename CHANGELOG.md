@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed a single-line comment within the header of a numeric `for` loop, or between `until` and its condition, commenting out the code that followed it
+
 ## [2.7.0] - 2026-12-13
 
 ### Added

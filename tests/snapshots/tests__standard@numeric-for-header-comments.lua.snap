@@ -1,0 +1,53 @@
+---
+source: tests/tests.rs
+expression: "format(&contents, LuaVersion::Lua51)"
+input_file: tests/inputs/numeric-for-header-comments.lua
+---
+for i = 1, -- first
+	2, -- last
+	3 -- step
+do
+	call()
+end
+
+for i = 1, -- first
+	2, -- last
+	3 do
+	call()
+end
+
+for i = -- start
+	1, 2 do
+	call()
+end
+
+for i = -- index
+	1, 2 do
+	call()
+end
+
+for i = -- before index
+	1, 2 do
+	call()
+end
+
+for i = 1,
+	-- on its own line
+	-- and another
+	2 do
+	call()
+end
+
+for i = 1, -- after comma
+	-- on its own line
+	#list do
+	call()
+end
+
+do
+	for i = #list, -- walk backwards
+		1, -1 do
+		call()
+	end
+end
+

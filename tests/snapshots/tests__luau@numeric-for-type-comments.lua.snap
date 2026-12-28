@@ -1,0 +1,10 @@
+---
+source: tests/tests.rs
+expression: "format(&contents, LuaVersion::Luau)"
+input_file: tests/inputs-luau/numeric-for-type-comments.lua
+---
+for i: number = -- index
+	1, 2 do
+	call()
+end
+
