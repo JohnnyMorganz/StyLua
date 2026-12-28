@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Luau: Fixed a type declaration with a single-line comment before `=` moving `=` into the comment, which produced invalid code
+
 ## [2.7.0] - 2026-12-13
 
 ### Added
