@@ -917,22 +917,11 @@ pub fn format_unop(ctx: &Context, unop: &UnOp, shape: Shape) -> UnOp {
 /// This function wraps the operand in parentheses when necessary: `- -foo` → `-(-foo)`.
 fn parenthesise_double_minus(unop: &UnOp, expression: Expression) -> Expression {
     if let UnOp::Minus(_) = unop {
-        let require_parentheses = match expression {
-            Expression::UnaryOperator {
-                unop: UnOp::Minus(_),
-                ..
-            } => true,
-            Expression::Parentheses { ref expression, .. } => matches!(
-                &**expression,
-                Expression::UnaryOperator {
-                    unop: UnOp::Minus(_),
-                    ..
-                }
-            ),
-            _ => false,
-        };
-
-        if require_parentheses {
+        if let Expression::UnaryOperator {
+            unop: UnOp::Minus(_),
+            ..
+        } = expression
+        {
             let (new_expression, trailing_comments) =
                 trivia_util::take_trailing_comments(&expression);
             return Expression::Parentheses {
