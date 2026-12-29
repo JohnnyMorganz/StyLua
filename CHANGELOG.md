@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed parentheses being doubled up in a double unary minus on a function call or `...`, e.g. `-(-foo())` was formatted as `-((-foo()))`
+
 ## [2.7.0] - 2026-12-13
 
 ### Added
