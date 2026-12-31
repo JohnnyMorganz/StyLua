@@ -167,7 +167,7 @@
   },
   "dependencies": {
     "node-fetch": "^2.6.1",
-    "semver": "^7.5.4",
+    "semver": "^7.8.6",
     "unzipper": "^0.10.14",
     "which": "^4.0.0"
   }
