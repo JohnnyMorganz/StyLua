@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798737061159,
+  "lastUpdate": 1798739008307,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -19319,6 +19319,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 16043850,
             "range": "± 261635",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "johnnymorganz@outlook.com",
+            "name": "JohnnyMorganz",
+            "username": "JohnnyMorganz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "a78026ad0cbeb7d6d5ef87bf6c8f865819abe60f",
+          "message": "Harden GitHub workflows (#1236)\n\n- Default to read-only GITHUB_TOKEN permissions in every workflow\n- Don't persist checkout credentials where not needed\n- Split PR comment into its own job so PR-built code never runs with write access\n- Pass workflow inputs via env, replace deprecated set-output\n- Replace archived create-release/upload-release-asset actions with gh CLI\n- Install wasm-bindgen-cli and cargo-insta with --locked\n- Add Dependabot for GitHub Actions",
+          "timestamp": "2026-12-31T18:41:15+01:00",
+          "tree_id": "c8f583bb5f7da3c655c86ca265dcc66eedb3a3ad",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/a78026ad0cbeb7d6d5ef87bf6c8f865819abe60f"
+        },
+        "date": 1798739007137,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 25638366,
+            "range": "± 133651",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 222354994,
+            "range": "± 956902",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 15315658,
+            "range": "± 136446",
             "unit": "ns/iter"
           }
         ]
