@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798735325141,
+  "lastUpdate": 1798735518206,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -19151,6 +19151,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 9712248,
             "range": "± 964040",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "500afa98ad9b7513989242e6b8b5fa1ef0464bf4",
+          "message": "Bump glob from 14.0.6 to 15.0.14 in /stylua-vscode (#1233)\n\nBumps [glob](https://github.com/isaacs/node-glob) from 14.0.6 to 15.0.14.\n- [Release notes](https://github.com/isaacs/node-glob/releases)\n- [Changelog](https://github.com/isaacs/node-glob/blob/main/changelog.md)\n- [Commits](https://github.com/isaacs/node-glob/compare/v14.0.6...v15.0.14)\n\n---\nupdated-dependencies:\n- dependency-name: glob\n  dependency-version: 15.0.14\n  dependency-type: direct:development\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-31T17:40:14+01:00",
+          "tree_id": "81278df5bec905c4b08d6b1255e3bec24bee6aa0",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/500afa98ad9b7513989242e6b8b5fa1ef0464bf4"
+        },
+        "date": 1798735516920,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 22058484,
+            "range": "± 463331",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 172799630,
+            "range": "± 1446678",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 13170983,
+            "range": "± 164246",
             "unit": "ns/iter"
           }
         ]
