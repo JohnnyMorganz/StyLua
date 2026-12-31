@@ -1,5 +1,7 @@
 #[cfg(feature = "luau")]
-use full_moon::ast::luau::{ConstAssignment, TypeSpecifier};
+use full_moon::ast::luau::{
+    ConstAssignment, ExportedConstAssignment, ExportedLocalAssignment, TypeSpecifier,
+};
 use full_moon::ast::{
     punctuated::{Pair, Punctuated},
     Assignment, Call, Expression, FunctionArgs, FunctionCall, LocalAssignment, Suffix,
@@ -13,7 +15,9 @@ use crate::formatters::general::format_symbol;
 #[cfg(feature = "lua54")]
 use crate::formatters::lua54::format_attribute;
 #[cfg(feature = "luau")]
-use crate::formatters::luau::{const_keyword_token_ref, format_type_specifier};
+use crate::formatters::luau::{
+    const_keyword_token_ref, format_export_keyword, format_type_specifier,
+};
 use crate::{
     context::{create_indent_trivia, create_newline_trivia, Context},
     fmt_symbol,
@@ -685,4 +689,62 @@ pub fn format_const_assignment(
         FormatTriviaType::Append(leading_trivia),
         FormatTriviaType::Append(trailing_trivia),
     )
+}
+
+#[cfg(feature = "luau")]
+pub fn format_exported_local_assignment(
+    ctx: &Context,
+    exported_local_assignment: &ExportedLocalAssignment,
+    shape: Shape,
+) -> ExportedLocalAssignment {
+    let local_assignment = exported_local_assignment.local_assignment();
+    let (export_token, shape) = format_export_keyword(
+        ctx,
+        exported_local_assignment.export_token(),
+        local_assignment.local_token(),
+        shape,
+    );
+
+    // Comments between `export` and `local` were moved onto `export`
+    let local_assignment = local_assignment.to_owned().with_local_token(
+        local_assignment
+            .local_token()
+            .update_leading_trivia(FormatTriviaType::Replace(vec![])),
+    );
+    let local_assignment = format_local_assignment_no_trivia(ctx, &local_assignment, shape)
+        .update_trailing_trivia(FormatTriviaType::Append(vec![create_newline_trivia(ctx)]));
+
+    exported_local_assignment
+        .to_owned()
+        .with_export_token(export_token)
+        .with_local_assignment(local_assignment)
+}
+
+#[cfg(feature = "luau")]
+pub fn format_exported_const_assignment(
+    ctx: &Context,
+    exported_const_assignment: &ExportedConstAssignment,
+    shape: Shape,
+) -> ExportedConstAssignment {
+    let const_assignment = exported_const_assignment.const_assignment();
+    let (export_token, shape) = format_export_keyword(
+        ctx,
+        exported_const_assignment.export_token(),
+        const_assignment.const_token(),
+        shape,
+    );
+
+    // Comments between `export` and `const` were moved onto `export`
+    let const_assignment = const_assignment.to_owned().with_const_token(
+        const_assignment
+            .const_token()
+            .update_leading_trivia(FormatTriviaType::Replace(vec![])),
+    );
+    let const_assignment = format_const_assignment_no_trivia(ctx, &const_assignment, shape)
+        .update_trailing_trivia(FormatTriviaType::Append(vec![create_newline_trivia(ctx)]));
+
+    exported_const_assignment
+        .to_owned()
+        .with_export_token(export_token)
+        .with_const_assignment(const_assignment)
 }

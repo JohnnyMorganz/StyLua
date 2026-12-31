@@ -727,6 +727,42 @@ define_update_trivia!(Stmt, |this, leading, trailing| {
             ))
         }
         #[cfg(feature = "luau")]
+        Stmt::ExportedLocalAssignment(stmt) => {
+            let export_token = stmt.export_token().update_leading_trivia(leading);
+            let local_assignment = stmt.local_assignment().update_trailing_trivia(trailing);
+            Stmt::ExportedLocalAssignment(Box::new(
+                stmt.to_owned()
+                    .with_export_token(export_token)
+                    .with_local_assignment(local_assignment),
+            ))
+        }
+        #[cfg(feature = "luau")]
+        Stmt::ExportedConstAssignment(stmt) => {
+            let export_token = stmt.export_token().update_leading_trivia(leading);
+            let const_assignment = stmt.const_assignment().update_trailing_trivia(trailing);
+            Stmt::ExportedConstAssignment(Box::new(
+                stmt.to_owned()
+                    .with_export_token(export_token)
+                    .with_const_assignment(const_assignment),
+            ))
+        }
+        #[cfg(feature = "luau")]
+        Stmt::ExportedFunction(stmt) => {
+            let end_token = stmt.body().end_token().update_trailing_trivia(trailing);
+            let body = stmt.body().to_owned().with_end_token(end_token);
+            let stmt = stmt.to_owned().with_body(body);
+            // Leading trivia goes on the first attribute, or `export` if there are none
+            let mut attributes = stmt.attributes().cloned().collect::<Vec<_>>();
+            if let Some(first_attribute) = attributes.first_mut() {
+                let at_sign = first_attribute.at_sign().update_leading_trivia(leading);
+                *first_attribute = first_attribute.to_owned().with_at_sign(at_sign);
+                Stmt::ExportedFunction(Box::new(stmt.with_attributes(attributes)))
+            } else {
+                let export_token = stmt.export_token().update_leading_trivia(leading);
+                Stmt::ExportedFunction(Box::new(stmt.with_export_token(export_token)))
+            }
+        }
+        #[cfg(feature = "luau")]
         Stmt::ExportedTypeDeclaration(stmt) => {
             let export_token = stmt.export_token().update_leading_trivia(leading);
             let type_declaration = stmt.type_declaration().update_trailing_trivia(trailing);
