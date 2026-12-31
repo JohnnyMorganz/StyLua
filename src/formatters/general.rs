@@ -396,11 +396,11 @@ pub fn format_punctuated<T, F>(
     ctx: &Context,
     old: &Punctuated<T>,
     shape: Shape,
-    value_formatter: F,
+    mut value_formatter: F,
 ) -> Punctuated<T>
 where
     T: std::fmt::Display,
-    F: Fn(&Context, &T, Shape) -> T,
+    F: FnMut(&Context, &T, Shape) -> T,
 {
     let mut list: Punctuated<T> = Punctuated::new();
     let mut shape = shape;
