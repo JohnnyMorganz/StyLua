@@ -1,5 +1,5 @@
 #[cfg(feature = "luau")]
-use full_moon::ast::luau::ConstFunction;
+use full_moon::ast::luau::{ConstFunction, ExportedFunction};
 use full_moon::ast::{
     punctuated::{Pair, Punctuated},
     span::ContainedSpan,
@@ -13,8 +13,8 @@ use full_moon::tokenizer::{Token, TokenKind, TokenReference, TokenType};
 use crate::formatters::general::format_symbol;
 #[cfg(feature = "luau")]
 use crate::formatters::luau::{
-    const_keyword_token_ref, format_generic_declaration, format_luau_attribute,
-    format_type_instantiation, format_type_specifier,
+    const_keyword_token_ref, format_export_keyword, format_generic_declaration,
+    format_luau_attribute, format_type_instantiation, format_type_specifier,
 };
 use crate::{
     context::{
@@ -1339,6 +1339,56 @@ pub fn format_const_function(
     ConstFunction::new(formatted_name)
         .with_attributes(attributes)
         .with_const_token(const_token)
+        .with_function_token(function_token)
+        .with_body(function_body)
+}
+
+#[cfg(feature = "luau")]
+pub fn format_exported_function(
+    ctx: &Context,
+    exported_function: &ExportedFunction,
+    shape: Shape,
+) -> ExportedFunction {
+    const FUNCTION_TOKEN_LENGTH: usize = "function ".len();
+
+    let leading_trivia = vec![create_indent_trivia(ctx, shape)];
+    let trailing_trivia = vec![create_newline_trivia(ctx)];
+    let function_definition_trivia = vec![create_function_definition_trivia(ctx)];
+
+    let attributes = exported_function
+        .attributes()
+        .map(|attribute| {
+            format_luau_attribute(ctx, attribute, shape)
+                .update_leading_trivia(FormatTriviaType::Append(leading_trivia.clone()))
+                .update_trailing_trivia(FormatTriviaType::Append(trailing_trivia.clone()))
+        })
+        .collect();
+
+    // Comments between `export` and `function` are moved onto `export`
+    let (export_token, shape) = format_export_keyword(
+        ctx,
+        exported_function.export_token(),
+        exported_function.function_token(),
+        shape,
+    );
+    let function_token = fmt_symbol!(
+        ctx,
+        &exported_function
+            .function_token()
+            .update_leading_trivia(FormatTriviaType::Replace(vec![])),
+        "function ",
+        shape
+    );
+    let formatted_name = format_token_reference(ctx, exported_function.name(), shape)
+        .update_trailing_trivia(FormatTriviaType::Append(function_definition_trivia));
+
+    let shape = shape + (FUNCTION_TOKEN_LENGTH + strip_trivia(&formatted_name).to_string().len());
+    let function_body = format_function_body(ctx, exported_function.body(), shape)
+        .update_trailing_trivia(FormatTriviaType::Append(trailing_trivia));
+
+    ExportedFunction::new(formatted_name)
+        .with_attributes(attributes)
+        .with_export_token(export_token)
         .with_function_token(function_token)
         .with_body(function_body)
 }

@@ -1,0 +1,10 @@
+---
+source: tests/tests.rs
+expression: "format(&contents, LuaVersion::Luau)"
+input_file: tests/inputs-luau/const-semicolon-ambiguity.lua
+---
+const x = f;
+(g)()
+const y = 1
+(g)()
+
