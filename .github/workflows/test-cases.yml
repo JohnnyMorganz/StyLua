@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "10 0 * * *" # Runs at 00:10 UTC every day
 
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   retrieve_cases:
     runs-on: ubuntu-latest
@@ -15,7 +19,7 @@ jobs:
 
       - name: Update insta snapshots
         run: |
-          cargo install cargo-insta
+          cargo install --locked cargo-insta
           CI=false cargo insta test --accept
           CI=false cargo insta test --features lua52 --accept
           CI=false cargo insta test --features lua53 --accept

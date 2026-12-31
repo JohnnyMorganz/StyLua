@@ -464,6 +464,39 @@ local Zebra = require("Zebra")
 }
 
 #[test]
+#[cfg(feature = "luau")]
+fn test_sort_requires_luau_export() {
+    let input = r#"-- leading comment
+export const Zebra = require("Zebra")
+local Apple = require("Apple")
+export local Banana: any = require("Banana")
+const Cherry = require("Cherry")
+"#;
+
+    let output = format_code(
+        input,
+        Config {
+            syntax: LuaVersion::Luau,
+            sort_requires: SortRequiresConfig { enabled: true },
+            ..Config::default()
+        },
+        None,
+        OutputVerification::None,
+    )
+    .unwrap();
+
+    assert_eq!(
+        output,
+        r#"-- leading comment
+local Apple = require("Apple")
+export local Banana: any = require("Banana")
+const Cherry = require("Cherry")
+export const Zebra = require("Zebra")
+"#
+    );
+}
+
+#[test]
 fn test_crlf_in_multiline_comments() {
     // We need to do this outside of insta since it normalises line endings to LF
     let code = r#"
