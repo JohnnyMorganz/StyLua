@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797174019322,
+  "lastUpdate": 1798735325141,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -19109,6 +19109,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 13285416,
             "range": "± 171703",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1dba8224edaeffab2f407536fafc87917a0fc5f2",
+          "message": "Bump semver from 7.7.4 to 7.8.6 in /stylua-vscode (#1226)\n\nBumps [semver](https://github.com/npm/node-semver) from 7.7.4 to 7.8.6.\n- [Release notes](https://github.com/npm/node-semver/releases)\n- [Changelog](https://github.com/npm/node-semver/blob/main/CHANGELOG.md)\n- [Commits](https://github.com/npm/node-semver/compare/v7.7.4...v7.8.6)\n\n---\nupdated-dependencies:\n- dependency-name: semver\n  dependency-version: 7.8.6\n  dependency-type: direct:production\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-31T17:40:29+01:00",
+          "tree_id": "8460a790968c5af06496e5b883df52430bd377d7",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/1dba8224edaeffab2f407536fafc87917a0fc5f2"
+        },
+        "date": 1798735324073,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 16074369,
+            "range": "± 718156",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 126641338,
+            "range": "± 3107754",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 9712248,
+            "range": "± 964040",
             "unit": "ns/iter"
           }
         ]
