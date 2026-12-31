@@ -6,10 +6,12 @@ expression: format(&contents)
 local a = {
 	-- equals trailing comment
 	b = foo(),
+	-- key trailing comment
 	c = bar(),
 	-- expression leading comment
 	"d",
 	-- key leading comment
+	-- key trailing comment
 	-- equals leading comment
 	-- equals trailing comment
 	e = baz(),
