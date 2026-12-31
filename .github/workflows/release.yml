@@ -114,7 +114,7 @@ jobs:
       # Requires a trusted publisher configured on crates.io for this repository + release.yml
       - name: Authenticate with crates.io
         id: auth
-        uses: rust-lang/crates-io-auth-action@v1
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1
 
       - name: Publish to cargo
         run: cargo publish --verbose --locked
