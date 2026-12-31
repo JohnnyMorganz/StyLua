@@ -13,12 +13,12 @@ jobs:
   coverage:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
 
       - name: Setup toolchain
-        uses: dtolnay/rust-toolchain@nightly
+        uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly
         with:
           components: llvm-tools-preview
 
@@ -35,12 +35,12 @@ jobs:
       #   run: ./grcov $(find . -name "report-*.profraw" -print) -s . --binary-path ./target/debug/ -t lcov --branch --ignore-not-existing  --ignore "src/cli/*" -o coverage.lcov
 
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@cargo-llvm-cov
+        uses: taiki-e/install-action@a5555942451dce489a7e81d0032e07bc4b507be4 # cargo-llvm-cov
 
       - name: Generate code coverage
         run: cargo llvm-cov --ignore-filename-regex "src/cli/*" --lcov --output-path lcov.info
 
       - name: Upload
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@ab904c41d6ece82784817410c45d8b8c02684457 # v3
         with:
           files: lcov.info
