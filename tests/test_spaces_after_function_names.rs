@@ -132,3 +132,12 @@ qiz () ()
     "###
     );
 }
+
+#[test]
+fn preserves_spacing_in_definitions_and_calls() {
+    let input =
+        "local function a () end\nlocal function b() end\na ()\nb()\nobj:method ()\nfactory() ()\n";
+    let result = format(input, SpaceAfterFunctionNames::Preserve);
+    assert_eq!(result, input);
+    assert_eq!(format(&result, SpaceAfterFunctionNames::Preserve), result);
+}

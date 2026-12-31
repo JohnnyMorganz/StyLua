@@ -34,6 +34,7 @@ use full_moon::ast::{
     punctuated::Pair,
 };
 use full_moon::ast::{punctuated::Punctuated, span::ContainedSpan};
+use full_moon::node::Node;
 use full_moon::tokenizer::{Token, TokenReference, TokenType};
 use std::boxed::Box;
 
@@ -1372,7 +1373,13 @@ fn format_type_function(
 
     // Calculate trivia
     let trailing_trivia = vec![create_newline_trivia(ctx)];
-    let function_definition_trivia = vec![create_function_definition_trivia(ctx)];
+    let function_definition_trivia = vec![create_function_definition_trivia(
+        ctx,
+        super::functions::has_same_line_gap(
+            type_function.function_name().end_position(),
+            type_function.function_body().start_position(),
+        ),
+    )];
 
     let mut type_token = format_symbol(
         ctx,

@@ -7,7 +7,8 @@ use full_moon::ast::{
     FunctionDeclaration, FunctionName, Index, LastStmt, LocalFunction, MethodCall, Parameter,
     Prefix, Stmt, Suffix, TableConstructor, Var,
 };
-use full_moon::tokenizer::{Token, TokenKind, TokenReference, TokenType};
+use full_moon::node::Node;
+use full_moon::tokenizer::{Position, Token, TokenKind, TokenReference, TokenType};
 
 #[cfg(feature = "luau")]
 use crate::formatters::general::format_symbol;
@@ -45,6 +46,11 @@ use crate::{
 
 use super::expression::process_dot_name;
 
+pub(super) fn has_same_line_gap(end: Option<Position>, start: Option<Position>) -> bool {
+    end.zip(start)
+        .is_some_and(|(end, start)| end.line() == start.line() && end.bytes() < start.bytes())
+}
+
 /// Formats an Anonymous Function
 /// This doesn't have its own struct, but it is part of Value::Function
 pub fn format_anonymous_function(
@@ -65,7 +71,13 @@ pub fn format_anonymous_function(
         })
         .collect();
 
-    let function_definition_trivia = vec![create_function_definition_trivia(ctx)];
+    let function_definition_trivia = vec![create_function_definition_trivia(
+        ctx,
+        has_same_line_gap(
+            anonymous_function.function_token().end_position(),
+            anonymous_function.body().start_position(),
+        ),
+    )];
     let function_token = fmt_symbol!(ctx, anonymous_function.function_token(), "function", shape)
         .update_trailing_trivia(FormatTriviaType::Append(function_definition_trivia));
     let function_body = format_function_body(
@@ -109,10 +121,14 @@ pub fn format_call(
     call: &Call,
     shape: Shape,
     call_next_node: FunctionCallNextNode,
+    previous_end: Option<Position>,
 ) -> Call {
-    let function_call_trivia = vec![create_function_call_trivia(ctx)];
     match call {
         Call::AnonymousCall(function_args) => {
+            let function_call_trivia = vec![create_function_call_trivia(
+                ctx,
+                has_same_line_gap(previous_end, function_args.start_position()),
+            )];
             let formatted_function_args =
                 format_function_args(ctx, function_args, shape, call_next_node)
                     .update_leading_trivia(FormatTriviaType::Append(function_call_trivia));
@@ -1060,9 +1076,15 @@ pub fn format_function_call(
             // Or b), one of the INTERNAL (not the last call) method call's arguments is multiline [function/table]
 
             // Create a temporary formatted version of suffixes to use for this check
+            let mut previous_end = function_call.prefix().end_position();
             let formatted_suffixes: Vec<_> = function_call
                 .suffixes()
-                .map(|x| format_suffix(ctx, x, shape, FunctionCallNextNode::None)) // TODO: is this the right shape to use?
+                .map(|suffix| {
+                    let formatted =
+                        format_suffix(ctx, suffix, shape, FunctionCallNextNode::None, previous_end);
+                    previous_end = suffix.end_position();
+                    formatted
+                })
                 .collect();
             let preliminary_function_call = FunctionCall::new(formatted_prefix.to_owned())
                 .with_suffixes(formatted_suffixes.to_owned());
@@ -1117,6 +1139,7 @@ pub fn format_function_call(
     let mut suffixes = function_call.suffixes().peekable();
     let mut previous_suffix_was_index = true; // The index is a name, so we treat that as an index so `A()` doesn't hang
     let mut idx = 0; // Is the first suffix
+    let mut previous_end = function_call.prefix().end_position();
 
     while let Some(suffix) = suffixes.next() {
         // Only hang if this is a method call or function call
@@ -1153,7 +1176,15 @@ pub fn format_function_call(
             FunctionCallNextNode::None
         };
 
-        let mut suffix = format_suffix(ctx, suffix, current_shape, ambiguous_next_suffix);
+        let formatted_suffix = format_suffix(
+            ctx,
+            suffix,
+            current_shape,
+            ambiguous_next_suffix,
+            previous_end,
+        );
+        previous_end = suffix.end_position();
+        let mut suffix = formatted_suffix;
 
         // Check if the previous suffix has trailing single-line comments.
         // If it does, we MUST hang the AnonymousCall to avoid the opening parenthesis being commented out
@@ -1226,7 +1257,13 @@ pub fn format_function_declaration(
     // Calculate trivia
     let leading_trivia = vec![create_indent_trivia(ctx, shape)];
     let trailing_trivia = vec![create_newline_trivia(ctx)];
-    let function_definition_trivia = vec![create_function_definition_trivia(ctx)];
+    let function_definition_trivia = vec![create_function_definition_trivia(
+        ctx,
+        has_same_line_gap(
+            function_declaration.name().end_position(),
+            function_declaration.body().start_position(),
+        ),
+    )];
 
     #[cfg(feature = "luau")]
     let attributes = function_declaration
@@ -1271,7 +1308,13 @@ pub fn format_local_function(
     // Calculate trivia
     let leading_trivia = vec![create_indent_trivia(ctx, shape)];
     let trailing_trivia = vec![create_newline_trivia(ctx)];
-    let function_definition_trivia = vec![create_function_definition_trivia(ctx)];
+    let function_definition_trivia = vec![create_function_definition_trivia(
+        ctx,
+        has_same_line_gap(
+            local_function.name().end_position(),
+            local_function.body().start_position(),
+        ),
+    )];
 
     #[cfg(feature = "luau")]
     let attributes = local_function
@@ -1311,7 +1354,13 @@ pub fn format_const_function(
 ) -> ConstFunction {
     let leading_trivia = vec![create_indent_trivia(ctx, shape)];
     let trailing_trivia = vec![create_newline_trivia(ctx)];
-    let function_definition_trivia = vec![create_function_definition_trivia(ctx)];
+    let function_definition_trivia = vec![create_function_definition_trivia(
+        ctx,
+        has_same_line_gap(
+            const_function.name().end_position(),
+            const_function.body().start_position(),
+        ),
+    )];
 
     let attributes = const_function
         .attributes()
@@ -1353,7 +1402,13 @@ pub fn format_exported_function(
 
     let leading_trivia = vec![create_indent_trivia(ctx, shape)];
     let trailing_trivia = vec![create_newline_trivia(ctx)];
-    let function_definition_trivia = vec![create_function_definition_trivia(ctx)];
+    let function_definition_trivia = vec![create_function_definition_trivia(
+        ctx,
+        has_same_line_gap(
+            exported_function.name().end_position(),
+            exported_function.body().start_position(),
+        ),
+    )];
 
     let attributes = exported_function
         .attributes()
@@ -1400,7 +1455,16 @@ pub fn format_method_call(
     shape: Shape,
     call_next_node: FunctionCallNextNode,
 ) -> MethodCall {
-    let function_call_trivia = vec![create_function_call_trivia(ctx)];
+    let name_end = method_call.name().end_position();
+    #[cfg(feature = "luau")]
+    let name_end = method_call
+        .type_instantiation()
+        .and_then(Node::end_position)
+        .or(name_end);
+    let function_call_trivia = vec![create_function_call_trivia(
+        ctx,
+        has_same_line_gap(name_end, method_call.args().start_position()),
+    )];
 
     let (colon_token, name) =
         process_dot_name(ctx, method_call.colon_token(), method_call.name(), shape);

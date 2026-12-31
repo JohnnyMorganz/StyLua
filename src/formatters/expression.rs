@@ -491,9 +491,12 @@ pub fn format_suffix(
     suffix: &Suffix,
     shape: Shape,
     call_next_node: FunctionCallNextNode,
+    previous_end: Option<full_moon::tokenizer::Position>,
 ) -> Suffix {
     match suffix {
-        Suffix::Call(call) => Suffix::Call(format_call(ctx, call, shape, call_next_node)),
+        Suffix::Call(call) => {
+            Suffix::Call(format_call(ctx, call, shape, call_next_node, previous_end))
+        }
         Suffix::Index(index) => Suffix::Index(format_index(ctx, index, shape)),
         #[cfg(feature = "luau")]
         Suffix::TypeInstantiation(type_instantiation) => Suffix::TypeInstantiation(Box::new(
