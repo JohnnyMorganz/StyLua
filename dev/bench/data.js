@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798739459172,
+  "lastUpdate": 1798742560068,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -19403,6 +19403,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 13055971,
             "range": "± 51601",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "johnnymorganz@outlook.com",
+            "name": "JohnnyMorganz",
+            "username": "JohnnyMorganz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "354b3516fc966348e7dca4f1b0f4b38b99409a75",
+          "message": "Pin third-party GitHub Actions to commit SHAs (#1242)\n\n* Pin third-party GitHub Actions to commit SHAs\n\nVersion tags are kept as trailing comments so Dependabot can keep the pins updated.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011iB6YFagd2utF8bHwAyRPF\n\n* Pin rust-toolchain and install-action to release tags with explicit inputs\n\nBranch/moving-tag refs (stable, nightly, cargo-llvm-cov) can't be tracked by Dependabot.\nUse the v1 / v2.x.y tags and pass toolchain/tool as inputs instead.\n\nCo-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_011iB6YFagd2utF8bHwAyRPF\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-12-31T18:40:42Z",
+          "tree_id": "c3c6f4bea944717c68148bfebf0bcb6f7b7bc650",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/354b3516fc966348e7dca4f1b0f4b38b99409a75"
+        },
+        "date": 1798742559200,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 26400353,
+            "range": "± 295643",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 218753406,
+            "range": "± 1073935",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 16032382,
+            "range": "± 95637",
             "unit": "ns/iter"
           }
         ]
