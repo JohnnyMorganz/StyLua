@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798735878817,
+  "lastUpdate": 1798737061159,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -19277,6 +19277,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 9419769,
             "range": "± 383920",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "1d02ee68a433e6d5b209f862f83f3213dd83e48e",
+          "message": "Bump js-yaml from 4.3.2 to 4.3.3 in /stylua-vscode (#1234)\n\nBumps [js-yaml](https://github.com/nodeca/js-yaml) from 4.3.2 to 4.3.3.\n- [Changelog](https://github.com/nodeca/js-yaml/blob/4.3.3/CHANGELOG.md)\n- [Commits](https://github.com/nodeca/js-yaml/compare/4.3.2...4.3.3)\n\n---\nupdated-dependencies:\n- dependency-name: js-yaml\n  dependency-version: 4.3.3\n  dependency-type: indirect\n...\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-31T18:06:05+01:00",
+          "tree_id": "74a2c27e576744502d0d2f29e59a90201e3f6b91",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/1d02ee68a433e6d5b209f862f83f3213dd83e48e"
+        },
+        "date": 1798737059980,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 27400097,
+            "range": "± 1034120",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 222643344,
+            "range": "± 1122773",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 16043850,
+            "range": "± 261635",
             "unit": "ns/iter"
           }
         ]
