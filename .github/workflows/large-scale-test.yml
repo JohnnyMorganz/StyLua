@@ -104,7 +104,7 @@ jobs:
           name: comment-body
 
       - name: Create comment
-        uses: peter-evans/create-or-update-comment@23ff15729ef2fc348714a3bb66d2f655ca9066f2 # v3
+        uses: peter-evans/create-or-update-comment@ee1792e7f5fa94c6de14b15cce9615664734c35d # v5.0.1
         with:
           issue-number: ${{ github.event.inputs.prId }}
           body-path: comment-body.md
