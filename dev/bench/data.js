@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798735820807,
+  "lastUpdate": 1798735878817,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -19235,6 +19235,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 9033307,
             "range": "± 810767",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "johnnymorganz@outlook.com",
+            "name": "JohnnyMorganz",
+            "username": "JohnnyMorganz"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "033ca6effd8a218fe0676f5a9bf51dfc1717dabc",
+          "message": "Publish to crates.io using trusted publishing (OIDC) (#1221)\n\nReplaces the long-lived CARGO_TOKEN secret with a short-lived token\nobtained via rust-lang/crates-io-auth-action.",
+          "timestamp": "2026-12-31T17:48:53+01:00",
+          "tree_id": "96778a94f23f906665d0b37ab31c589f41d010b0",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/033ca6effd8a218fe0676f5a9bf51dfc1717dabc"
+        },
+        "date": 1798735877710,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 14891907,
+            "range": "± 618449",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 121763569,
+            "range": "± 1668105",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 9419769,
+            "range": "± 383920",
             "unit": "ns/iter"
           }
         ]
