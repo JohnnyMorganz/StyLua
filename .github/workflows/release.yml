@@ -184,31 +184,31 @@ jobs:
           cp LICENSE.md stylua-npm-bin/
 
       - name: Download Linux x64 binary
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stylua-linux-x86_64
           path: /tmp/artifacts/linux-x64
 
       - name: Download Linux arm64 binary
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stylua-linux-aarch64
           path: /tmp/artifacts/linux-arm64
 
       - name: Download macOS x64 binary
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stylua-macos-x86_64
           path: /tmp/artifacts/darwin-x64
 
       - name: Download macOS arm64 binary
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stylua-macos-aarch64
           path: /tmp/artifacts/darwin-arm64
 
       - name: Download Windows x64 binary
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: stylua-windows-x86_64
           path: /tmp/artifacts/win32-x64
