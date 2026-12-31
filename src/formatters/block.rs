@@ -442,6 +442,35 @@ fn stmt_remove_leading_newlines(stmt: Stmt) -> Stmt {
         }
 
         #[cfg(feature = "luau")]
+        Stmt::ExportedLocalAssignment(exported) => update_first_token!(
+            ExportedLocalAssignment,
+            exported,
+            exported.export_token(),
+            with_export_token
+        ),
+        #[cfg(feature = "luau")]
+        Stmt::ExportedConstAssignment(exported) => update_first_token!(
+            ExportedConstAssignment,
+            exported,
+            exported.export_token(),
+            with_export_token
+        ),
+        #[cfg(feature = "luau")]
+        Stmt::ExportedFunction(exported_function) => {
+            if let Some(attributes) =
+                strip_attribute_leading_newlines(exported_function.attributes())
+            {
+                Stmt::ExportedFunction(Box::new(exported_function.with_attributes(attributes)))
+            } else {
+                update_first_token!(
+                    ExportedFunction,
+                    exported_function,
+                    exported_function.export_token(),
+                    with_export_token
+                )
+            }
+        }
+        #[cfg(feature = "luau")]
         Stmt::ExportedTypeDeclaration(exported_type_declaration) => update_first_token!(
             ExportedTypeDeclaration,
             exported_type_declaration,
@@ -549,6 +578,20 @@ fn stmt_ends_with_identifier_or_parentheses(stmt: &Stmt) -> bool {
         },
         Stmt::FunctionCall(_) => true,
         Stmt::Repeat(repeat) => expression_ends_with_identifier_or_parentheses(repeat.until()),
+        #[cfg(feature = "luau")]
+        Stmt::ExportedLocalAssignment(exported) => {
+            match exported.local_assignment().expressions().last() {
+                Some(pair) => expression_ends_with_identifier_or_parentheses(pair.value()),
+                None => false,
+            }
+        }
+        #[cfg(feature = "luau")]
+        Stmt::ExportedConstAssignment(exported) => {
+            match exported.const_assignment().expressions().last() {
+                Some(pair) => expression_ends_with_identifier_or_parentheses(pair.value()),
+                None => false,
+            }
+        }
         _ => false,
     }
 }
