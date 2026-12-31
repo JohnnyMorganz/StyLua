@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Luau: Fixed a semicolon after a `const` assignment ending in an identifier or parentheses being removed when the next statement starts with parentheses, which changed the meaning of the code (e.g. `const x = f;\n(g)()`)
+- Fixed necessary parentheses being removed when they were doubled up. `((-X)) ^ Y` was formatted as `-X ^ Y`, changing the meaning of the expression, and in Luau `((expr :: assertion)) < Y` was formatted as `expr :: assertion < Y`, causing a syntax error
 
 ## [2.7.0] - 2026-12-13
 
