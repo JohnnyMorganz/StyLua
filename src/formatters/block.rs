@@ -547,6 +547,11 @@ fn stmt_ends_with_identifier_or_parentheses(stmt: &Stmt) -> bool {
             Some(pair) => expression_ends_with_identifier_or_parentheses(pair.value()),
             None => false,
         },
+        #[cfg(feature = "luau")]
+        Stmt::ConstAssignment(const_assignment) => match const_assignment.expressions().last() {
+            Some(pair) => expression_ends_with_identifier_or_parentheses(pair.value()),
+            None => false,
+        },
         Stmt::FunctionCall(_) => true,
         Stmt::Repeat(repeat) => expression_ends_with_identifier_or_parentheses(repeat.until()),
         _ => false,

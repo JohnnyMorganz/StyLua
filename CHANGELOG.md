@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Luau: Fixed a semicolon after a `const` assignment ending in an identifier or parentheses being removed when the next statement starts with parentheses, which changed the meaning of the code (e.g. `const x = f;\n(g)()`)
+
 ## [2.7.0] - 2026-12-13
 
 ### Added
