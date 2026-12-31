@@ -207,8 +207,9 @@ pub fn create_plain_indent_trivia(ctx: &Context, indent_level: usize) -> Token {
 }
 
 /// Creates a new Token containing whitespace used after function declarations
-pub fn create_function_definition_trivia(ctx: &Context) -> Token {
+pub fn create_function_definition_trivia(ctx: &Context, spaced: bool) -> Token {
     match ctx.config().space_after_function_names {
+        SpaceAfterFunctionNames::Preserve => Token::new(TokenType::spaces(usize::from(spaced))),
         SpaceAfterFunctionNames::Always | SpaceAfterFunctionNames::Definitions => {
             Token::new(TokenType::spaces(1))
         }
@@ -219,8 +220,9 @@ pub fn create_function_definition_trivia(ctx: &Context) -> Token {
 }
 
 /// Creates a new Token containing whitespace used after function calls
-pub fn create_function_call_trivia(ctx: &Context) -> Token {
+pub fn create_function_call_trivia(ctx: &Context, spaced: bool) -> Token {
     match ctx.config().space_after_function_names {
+        SpaceAfterFunctionNames::Preserve => Token::new(TokenType::spaces(usize::from(spaced))),
         SpaceAfterFunctionNames::Always | SpaceAfterFunctionNames::Calls => {
             Token::new(TokenType::spaces(1))
         }

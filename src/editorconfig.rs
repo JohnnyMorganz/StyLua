@@ -71,7 +71,8 @@ property_choice! {
     (Always, "always"),
     (Definitions, "definitions"),
     (Calls, "calls"),
-    (Never, "never")
+    (Never, "never"),
+    (Preserve, "preserve")
 }
 
 property_choice! {
@@ -158,6 +159,7 @@ fn load(mut config: Config, properties: &Properties) -> Config {
             SpaceAfterFunctionNamesChoice::Definitions => SpaceAfterFunctionNames::Definitions,
             SpaceAfterFunctionNamesChoice::Calls => SpaceAfterFunctionNames::Calls,
             SpaceAfterFunctionNamesChoice::Never => SpaceAfterFunctionNames::Never,
+            SpaceAfterFunctionNamesChoice::Preserve => SpaceAfterFunctionNames::Preserve,
         };
     }
     if let Ok(collapse_simple_statement) = properties.get::<CollapseSimpleStatementChoice>() {

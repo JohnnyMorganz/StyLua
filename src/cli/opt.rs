@@ -296,6 +296,7 @@ convert_enum!(SpaceAfterFunctionNames, ArgSpaceAfterFunctionNames, {
     Definitions,
     Calls,
     Always,
+    Preserve,
 });
 
 #[cfg(test)]

@@ -228,6 +228,8 @@ pub enum SpaceAfterFunctionNames {
     Calls,
     /// Use spaces after function names in definitions and calls.
     Always,
+    /// Keep whether a space was present in the input.
+    Preserve,
 }
 
 /// The configuration to use when formatting.
