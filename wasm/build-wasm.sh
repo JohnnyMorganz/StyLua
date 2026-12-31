@@ -14,7 +14,7 @@ WASM_PATH=$PROJECT_ROOT/target/wasm32-unknown-unknown/release/stylua_lib.wasm
 
 # install wasm-bindgen-cli matching the version in Cargo.toml
 WASM_BINDGEN_VERSION=$(sed -n 's/.*wasm-bindgen = { version = "\([^"]*\)".*/\1/p' $PROJECT_ROOT/Cargo.toml)
-command -v wasm-bindgen && [ "$(wasm-bindgen --version | awk '{print $2}')" = "$WASM_BINDGEN_VERSION" ] || cargo install wasm-bindgen-cli --version "$WASM_BINDGEN_VERSION"
+command -v wasm-bindgen && [ "$(wasm-bindgen --version | awk '{print $2}')" = "$WASM_BINDGEN_VERSION" ] || cargo install --locked wasm-bindgen-cli --version "$WASM_BINDGEN_VERSION"
 
 # check wasm-bindgen version
 wasm-bindgen --version
