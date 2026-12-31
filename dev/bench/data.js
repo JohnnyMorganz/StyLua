@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1798735518206,
+  "lastUpdate": 1798735820807,
   "repoUrl": "https://github.com/JohnnyMorganz/StyLua",
   "entries": {
     "Rust Benchmark": [
@@ -19193,6 +19193,48 @@ window.BENCHMARK_DATA = {
             "name": "format nested_tables.lua",
             "value": 13170983,
             "range": "± 164246",
+            "unit": "ns/iter"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "tschollenberger@roblox.com",
+            "name": "Tom Schollenberger",
+            "username": "tommyscholly"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "f5688814e286ab394ee08091595a0df27aef566d",
+          "message": "Add support for export local/const/function for Luau (#1213)\n\n* Update full-moon to v3.2.0\n\n* Luau: support formatting export local, export const and export function\n\n* dont add this to changelog",
+          "timestamp": "2026-12-31T16:48:37Z",
+          "tree_id": "57f049eed624a1f498dec274358eb1e88b24e44f",
+          "url": "https://github.com/JohnnyMorganz/StyLua/commit/f5688814e286ab394ee08091595a0df27aef566d"
+        },
+        "date": 1798735819728,
+        "tool": "cargo",
+        "benches": [
+          {
+            "name": "format date.lua",
+            "value": 15662245,
+            "range": "± 525759",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format docgen.lua",
+            "value": 120423090,
+            "range": "± 2294476",
+            "unit": "ns/iter"
+          },
+          {
+            "name": "format nested_tables.lua",
+            "value": 9033307,
+            "range": "± 810767",
             "unit": "ns/iter"
           }
         ]
