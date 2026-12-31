@@ -17,9 +17,10 @@ use crate::{
             UpdateLeadingTrivia, UpdateTrailingTrivia, UpdateTrivia,
         },
         trivia_util::{
-            comments, contains_comments, contains_singleline_comments, space_prefixed_comments,
-            spans_multiple_lines, token_contains_comments, trivia_is_comment, trivia_is_newline,
-            CommentSearch, GetLeadingTrivia, GetTrailingTrivia,
+            comments, contains_comments, contains_singleline_comments, prepend_newline_indent,
+            space_prefixed_comments, spans_multiple_lines, token_contains_comments,
+            trivia_is_comment, trivia_is_newline, CommentSearch, GetLeadingTrivia,
+            GetTrailingTrivia,
         },
     },
     shape::Shape,
@@ -1337,6 +1338,25 @@ fn format_type_declaration(
         }
     } else {
         (type_name, equal_token, generics)
+    };
+
+    // A single-line comment takes the rest of its line, so `=` must go on the next one
+    let ends_with_line_comment = match generics {
+        Some(ref generics) => generics
+            .arrows()
+            .tokens()
+            .1
+            .has_trailing_comments(CommentSearch::Single),
+        None => type_name.has_trailing_comments(CommentSearch::Single),
+    };
+    let equal_token = if ends_with_line_comment {
+        prepend_newline_indent(
+            ctx,
+            &equal_token.update_leading_trivia(FormatTriviaType::Replace(vec![])),
+            shape.reset().increment_additional_indent(),
+        )
+    } else {
+        equal_token
     };
 
     let type_definition =

@@ -1,0 +1,15 @@
+---
+source: tests/tests.rs
+expression: "format(&contents, LuaVersion::Luau)"
+input_file: tests/inputs-luau/type-comment-before-equals.lua
+---
+-- a comment after the type name keeps the equals sign
+type A -- c
+	= B
+
+type C<T> -- c
+	= T
+
+export type D -- c
+	= E
+
