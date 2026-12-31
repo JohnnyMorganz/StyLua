@@ -18,8 +18,9 @@ jobs:
           persist-credentials: false
 
       - name: Setup toolchain
-        uses: dtolnay/rust-toolchain@433b34784f5b975f1a98afdfcd8723899f9db394 # nightly
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
+          toolchain: nightly
           components: llvm-tools-preview
 
       # - name: Install grcov
@@ -35,7 +36,9 @@ jobs:
       #   run: ./grcov $(find . -name "report-*.profraw" -print) -s . --binary-path ./target/debug/ -t lcov --branch --ignore-not-existing  --ignore "src/cli/*" -o coverage.lcov
 
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@a5555942451dce489a7e81d0032e07bc4b507be4 # cargo-llvm-cov
+        uses: taiki-e/install-action@2e53f2042a857e0917426871cbe3f2a9280eba17 # v2.91.14
+        with:
+          tool: cargo-llvm-cov
 
       - name: Generate code coverage
         run: cargo llvm-cov --ignore-filename-regex "src/cli/*" --lcov --output-path lcov.info
