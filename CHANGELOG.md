@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Luau: Fixed a semicolon after a `const` assignment ending in an identifier or parentheses being removed when the next statement starts with parentheses, which changed the meaning of the code (e.g. `const x = f;\n(g)()`)
+- Fixed `--output-format=json` exiting with code 0 instead of 2 when a file fails to parse, and not separating the parse errors of multiple files with a newline
 
 ## [2.7.0] - 2026-12-13
 
