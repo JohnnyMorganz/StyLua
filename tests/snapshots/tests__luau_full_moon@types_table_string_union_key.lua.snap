@@ -1,0 +1,12 @@
+---
+source: tests/tests.rs
+expression: "format(&contents, LuaVersion::Luau)"
+input_file: tests/inputs-luau-full_moon/types_table_string_union_key.lua
+---
+type Events = {
+	["Started" | "Ended"]: () -> (),
+}
+
+type Named = {
+	["name"]: string,
+}

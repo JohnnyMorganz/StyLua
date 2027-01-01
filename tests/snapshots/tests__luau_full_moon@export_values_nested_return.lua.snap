@@ -1,0 +1,23 @@
+---
+source: tests/tests.rs
+expression: "format(&contents, LuaVersion::Luau)"
+input_file: tests/inputs-luau-full_moon/export_values_nested_return.lua
+---
+export local x = 1
+local f = function()
+	return x
+end
+export function g()
+	if x then
+		return 1
+	end
+	return function()
+		return 2
+	end
+end
+local function h()
+	return
+end
+export type function Id(ty)
+	return ty
+end
