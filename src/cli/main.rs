@@ -346,13 +346,18 @@ fn format(opt: opt::Opt) -> Result<i32> {
                         Some(ErrorFileWrapper { file, error }) => {
                             match error.downcast_ref::<stylua_lib::Error>() {
                                 Some(stylua_lib::Error::ParseError(err)) => {
+                                    // This bypasses the logger, which normally sets the exit code
+                                    EXIT_CODE.store(2, Ordering::SeqCst);
+
                                     let structured_err =
                                         convert_parse_error_to_json(file, err.to_vec());
                                     // Force write to stderr directly
                                     // TODO: can we do this through error! instead?
                                     let stderr = stderr();
                                     let mut handle = stderr.lock();
-                                    match handle.write_all(structured_err.to_string().as_bytes()) {
+                                    // Write everything at once, as stderr is unbuffered
+                                    let output = format!("{structured_err}\n");
+                                    match handle.write_all(output.as_bytes()) {
                                         Ok(_) => (),
                                         Err(err) => {
                                             error!("could not output to stdout: {:#}", err)

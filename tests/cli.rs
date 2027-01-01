@@ -566,3 +566,90 @@ fn test_editorconfig_merges_across_three_directory_levels() {
 
     cwd.close().unwrap();
 }
+
+fn assert_json_parse_errors(stderr: &[u8], expected_filenames: &[&str]) {
+    let stderr = std::str::from_utf8(stderr).unwrap();
+
+    let mut filenames: Vec<String> = stderr
+        .lines()
+        .map(|line| {
+            let errors: serde_json::Value = serde_json::from_str(line).unwrap();
+            assert_eq!(errors[0]["type"], "parse_error");
+            errors[0]["filename"].as_str().unwrap().to_owned()
+        })
+        .collect();
+    filenames.sort();
+
+    assert_eq!(filenames, expected_filenames);
+    assert!(stderr.ends_with('\n'));
+}
+
+#[test]
+fn test_json_output_parse_error_exit_code() {
+    let cwd = construct_tree!({
+        "foo.lua": "local x = ",
+    });
+
+    let mut cmd = create_stylua();
+    let assert = cmd
+        .current_dir(cwd.path())
+        .args(["--output-format=json", "foo.lua"])
+        .assert()
+        .failure()
+        .code(2);
+    assert_json_parse_errors(&assert.get_output().stderr, &["foo.lua"]);
+
+    cwd.child("foo.lua").assert("local x = ");
+
+    cwd.close().unwrap();
+}
+
+#[test]
+fn test_json_output_parse_error_exit_code_stdin() {
+    let mut cmd = create_stylua();
+    let assert = cmd
+        .args(["--output-format=json", "-"])
+        .write_stdin("local x = ")
+        .assert()
+        .failure()
+        .code(2);
+    assert_json_parse_errors(&assert.get_output().stderr, &["stdin"]);
+}
+
+#[test]
+fn test_json_output_parse_errors_are_on_separate_lines() {
+    let cwd = construct_tree!({
+        "bar.lua": "local x = ",
+        "foo.lua": "local x = ",
+    });
+
+    let mut cmd = create_stylua();
+    let assert = cmd
+        .current_dir(cwd.path())
+        .args(["--check", "--output-format=json", "bar.lua", "foo.lua"])
+        .assert()
+        .failure()
+        .code(2);
+    assert_json_parse_errors(&assert.get_output().stderr, &["bar.lua", "foo.lua"]);
+
+    cwd.close().unwrap();
+}
+
+#[test]
+fn test_json_output_parse_error_takes_priority_over_diff() {
+    let cwd = construct_tree!({
+        "bar.lua": "local   x    =   1",
+        "foo.lua": "local x = ",
+    });
+
+    let mut cmd = create_stylua();
+    let assert = cmd
+        .current_dir(cwd.path())
+        .args(["--check", "--output-format=json", "bar.lua", "foo.lua"])
+        .assert()
+        .failure()
+        .code(2);
+    assert_json_parse_errors(&assert.get_output().stderr, &["foo.lua"]);
+
+    cwd.close().unwrap();
+}
