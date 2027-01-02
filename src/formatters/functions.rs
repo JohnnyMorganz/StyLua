@@ -809,6 +809,12 @@ pub fn format_function_body(
         #[cfg(feature = "luau")]
         let mut type_specifiers = function_body.type_specifiers();
 
+        // A comment next to the parentheses would comment out the code after it on a single line
+        let (start_parens, end_parens) = function_body.parameters_parentheses().tokens();
+        let parentheses_contain_comments = start_parens
+            .has_trailing_comments(CommentSearch::Single)
+            || end_parens.has_leading_comments(CommentSearch::Single);
+
         // Check whether they contain comments
         let contains_comments = function_body.parameters().pairs().any(|pair| {
             let contains_comments = pair
@@ -825,7 +831,8 @@ pub fn format_function_body(
             contains_comments || type_specifier_comments
         });
 
-        contains_comments
+        parentheses_contain_comments
+            || contains_comments
             || should_parameters_format_multiline(ctx, function_body, shape, should_collapse)
     };
 
@@ -854,7 +861,7 @@ pub fn format_function_body(
     };
 
     #[cfg(feature = "luau")]
-    let (type_specifiers, return_type) = {
+    let (mut type_specifiers, return_type) = {
         let parameters_shape = if multiline_params {
             shape.increment_additional_indent()
         } else {
@@ -870,6 +877,39 @@ pub fn format_function_body(
                 .return_type()
                 .map(|return_type| format_type_specifier(ctx, return_type, shape)),
         )
+    };
+
+    // Any singleline comments between a type and its comma must be moved to after the comma
+    #[cfg(feature = "luau")]
+    let formatted_parameters: Punctuated<Parameter> = {
+        // The last parameter may have a phantom comma, so check whether there is one in the original
+        let mut commas = function_body
+            .parameters()
+            .pairs()
+            .map(|pair| pair.punctuation().is_some());
+        let mut type_specifiers = type_specifiers.iter_mut();
+
+        formatted_parameters
+            .into_pairs()
+            .map(|pair| match (pair, commas.next(), type_specifiers.next()) {
+                (Pair::Punctuated(parameter, comma), Some(true), Some(Some(type_specifier))) => {
+                    let mut trailing_trivia =
+                        type_specifier.trailing_comments_search(CommentSearch::Single);
+                    trailing_trivia.extend(comma.trailing_trivia().cloned());
+
+                    let multiline_comments =
+                        type_specifier.trailing_comments_search(CommentSearch::Multiline);
+                    *type_specifier = type_specifier
+                        .update_trailing_trivia(FormatTriviaType::Replace(multiline_comments));
+
+                    Pair::Punctuated(
+                        parameter,
+                        comma.update_trailing_trivia(FormatTriviaType::Replace(trailing_trivia)),
+                    )
+                }
+                (pair, _, _) => pair,
+            })
+            .collect()
     };
 
     let create_normal_block = || {
