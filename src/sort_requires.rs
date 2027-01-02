@@ -103,6 +103,16 @@ fn get_sortable_assignment(stmt: &StmtSemicolon) -> Option<(String, GroupKind, u
         Stmt::ConstAssignment(node) => {
             get_sortable_assignment_parts(node.names(), node.expressions())
         }
+        #[cfg(feature = "luau")]
+        Stmt::ExportedLocalAssignment(node) => {
+            let node = node.local_assignment();
+            get_sortable_assignment_parts(node.names(), node.expressions())
+        }
+        #[cfg(feature = "luau")]
+        Stmt::ExportedConstAssignment(node) => {
+            let node = node.const_assignment();
+            get_sortable_assignment_parts(node.names(), node.expressions())
+        }
         _ => None,
     }
 }

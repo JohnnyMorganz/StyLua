@@ -5,8 +5,9 @@ use crate::{
 };
 #[cfg(feature = "luau")]
 use full_moon::ast::luau::{
-    GenericDeclarationParameter, GenericParameterInfo, IndexedTypeInfo, TypeArgument,
-    TypeDeclaration, TypeFunction, TypeInfo, TypeIntersection, TypeSpecifier, TypeUnion,
+    ConstAssignment, GenericDeclarationParameter, GenericParameterInfo, IndexedTypeInfo,
+    TypeArgument, TypeDeclaration, TypeFunction, TypeInfo, TypeIntersection, TypeSpecifier,
+    TypeUnion,
 };
 use full_moon::{
     ast::{
@@ -874,6 +875,52 @@ fn get_empty_local_assignment_trailing_trivia(
     )
 }
 
+fn get_local_assignment_trailing_trivia(
+    local_assignment: LocalAssignment,
+) -> (LocalAssignment, Vec<Token>) {
+    if local_assignment.expressions().is_empty() {
+        return get_empty_local_assignment_trailing_trivia(local_assignment);
+    }
+
+    // Add newline at the end of LocalAssignment expression list
+    // Expression list should already be formatted
+    let mut trailing_trivia = Vec::new();
+    let mut formatted_expression_list = local_assignment.expressions().to_owned();
+
+    // Retrieve last item and remove trailing trivia
+    if let Some(last_pair) = formatted_expression_list.pop() {
+        let pair = last_pair.map(|value| {
+            trailing_trivia = value.trailing_trivia();
+            value.update_trailing_trivia(FormatTriviaType::Replace(vec![]))
+        });
+        formatted_expression_list.push(pair);
+    }
+
+    (
+        local_assignment.with_expressions(formatted_expression_list),
+        trailing_trivia,
+    )
+}
+
+#[cfg(feature = "luau")]
+fn get_const_assignment_trailing_trivia(
+    const_assignment: ConstAssignment,
+) -> (ConstAssignment, Vec<Token>) {
+    let mut trailing_trivia = Vec::new();
+    let mut formatted_expression_list = const_assignment.expressions().to_owned();
+    if let Some(last_pair) = formatted_expression_list.pop() {
+        let pair = last_pair.map(|value| {
+            trailing_trivia = value.trailing_trivia();
+            value.update_trailing_trivia(FormatTriviaType::Replace(vec![]))
+        });
+        formatted_expression_list.push(pair);
+    }
+    (
+        const_assignment.with_expressions(formatted_expression_list),
+        trailing_trivia,
+    )
+}
+
 pub fn get_stmt_trailing_trivia(stmt: Stmt) -> (Stmt, Vec<Token>) {
     let (updated_stmt, trailing_trivia) = match stmt {
         Stmt::Assignment(assignment) => {
@@ -894,29 +941,8 @@ pub fn get_stmt_trailing_trivia(stmt: Stmt) -> (Stmt, Vec<Token>) {
         }
 
         Stmt::LocalAssignment(local_assignment) => {
-            let mut trailing_trivia = Vec::new();
-            let new_assignment = if local_assignment.expressions().is_empty() {
-                let (assignment, trivia) =
-                    get_empty_local_assignment_trailing_trivia(local_assignment);
-                trailing_trivia = trivia;
-                assignment
-            } else {
-                // Add newline at the end of LocalAssignment expression list
-                // Expression list should already be formatted
-                let mut formatted_expression_list = local_assignment.expressions().to_owned();
-
-                // Retrieve last item and remove trailing trivia
-                if let Some(last_pair) = formatted_expression_list.pop() {
-                    let pair = last_pair.map(|value| {
-                        trailing_trivia = value.trailing_trivia();
-                        value.update_trailing_trivia(FormatTriviaType::Replace(vec![]))
-                    });
-                    formatted_expression_list.push(pair);
-                }
-
-                local_assignment.with_expressions(formatted_expression_list)
-            };
-
+            let (new_assignment, trailing_trivia) =
+                get_local_assignment_trailing_trivia(local_assignment);
             (Stmt::LocalAssignment(new_assignment), trailing_trivia)
         }
 
@@ -989,17 +1015,37 @@ pub fn get_stmt_trailing_trivia(stmt: Stmt) -> (Stmt, Vec<Token>) {
         }
         #[cfg(feature = "luau")]
         Stmt::ConstAssignment(const_assignment) => {
-            let mut trailing_trivia = Vec::new();
-            let mut formatted_expression_list = const_assignment.expressions().to_owned();
-            if let Some(last_pair) = formatted_expression_list.pop() {
-                let pair = last_pair.map(|value| {
-                    trailing_trivia = value.trailing_trivia();
-                    value.update_trailing_trivia(FormatTriviaType::Replace(vec![]))
-                });
-                formatted_expression_list.push(pair);
-            }
+            let (const_assignment, trailing_trivia) =
+                get_const_assignment_trailing_trivia(const_assignment);
+            (Stmt::ConstAssignment(const_assignment), trailing_trivia)
+        }
+        #[cfg(feature = "luau")]
+        Stmt::ExportedLocalAssignment(stmt) => {
+            let (local_assignment, trailing_trivia) =
+                get_local_assignment_trailing_trivia(stmt.local_assignment().to_owned());
             (
-                Stmt::ConstAssignment(const_assignment.with_expressions(formatted_expression_list)),
+                Stmt::ExportedLocalAssignment(Box::new(
+                    stmt.with_local_assignment(local_assignment),
+                )),
+                trailing_trivia,
+            )
+        }
+        #[cfg(feature = "luau")]
+        Stmt::ExportedConstAssignment(stmt) => {
+            let (const_assignment, trailing_trivia) =
+                get_const_assignment_trailing_trivia(stmt.const_assignment().to_owned());
+            (
+                Stmt::ExportedConstAssignment(Box::new(
+                    stmt.with_const_assignment(const_assignment),
+                )),
+                trailing_trivia,
+            )
+        }
+        #[cfg(feature = "luau")]
+        Stmt::ExportedFunction(stmt) => {
+            let (body, trailing_trivia) = take_trailing_trivia(stmt.body());
+            (
+                Stmt::ExportedFunction(Box::new(stmt.with_body(body))),
                 trailing_trivia,
             )
         }
