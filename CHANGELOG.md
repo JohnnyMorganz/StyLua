@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Luau: Fixed a semicolon after a `const` assignment ending in an identifier or parentheses being removed when the next statement starts with parentheses, which changed the meaning of the code (e.g. `const x = f;\n(g)()`)
+- Fixed a single-line comment next to the parentheses of function parameters commenting out the code after it (e.g. `function foo( -- comment`)
+- Luau: Fixed a single-line comment between the type of a function parameter and the following comma commenting out the comma
 
 ## [2.7.0] - 2026-12-13
 
